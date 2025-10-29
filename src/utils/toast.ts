@@ -1,3 +1,5 @@
+"use client";
+
 import { toast } from "sonner";
 
 export const showSuccess = (message: string) => {
@@ -15,3 +17,6 @@ export const showLoading = (message: string) => {
 export const dismissToast = (toastId: string) => {
   toast.dismiss(toastId);
 };
+
+// Re-export the toast function from sonner to satisfy any direct imports
+export { toast };
