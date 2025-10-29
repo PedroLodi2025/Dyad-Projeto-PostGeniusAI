@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { toast } from "@/utils/toast";
+import { showSuccess } from "@/utils/toast";
 import { formSchema } from "@/lib/schema";
 
 export const Form = () => {
@@ -17,7 +17,7 @@ export const Form = () => {
 
   const onSubmit = (data: any) => {
     console.log(data);
-    toast.showSuccess("Form submitted successfully");
+    showSuccess("Form submitted successfully");
   };
 
   return (
@@ -33,7 +33,7 @@ export const Form = () => {
           />
           {errors.title && (
             <p className="text-sm text-destructive mt-1">
-              {errors.title.message}
+              {errors.title.message as string}
             </p>
           )}
         </div>
@@ -47,7 +47,7 @@ export const Form = () => {
           />
           {errors.description && (
             <p className="text-sm text-destructive mt-1">
-              {errors.description.message}
+              {errors.description.message as string}
             </p>
           )}
         </div>
@@ -63,7 +63,7 @@ export const Form = () => {
           />
           {errors.price && (
             <p className="text-sm text-destructive mt-1">
-              {errors.price.message}
+              {errors.price.message as string}
             </p>
           )}
         </div>
