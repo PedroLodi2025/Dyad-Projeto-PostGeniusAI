@@ -6,9 +6,9 @@ import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
-import NotFound from "./pages/NotFound";
-import Profile from "./pages/Profile";
-import Settings from "./pages/Settings";
+import NotFound from "./NotFound";
+import Profile from "./Profile";
+import Settings from "./Settings";
 import { MadeWithDyad } from "@/components/made-with-dyad";
 
 const queryClient = new QueryClient();
