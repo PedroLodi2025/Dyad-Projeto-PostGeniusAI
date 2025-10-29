@@ -9,7 +9,7 @@ import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 import { useSupabaseClient } from "@supabase/auth-helpers-react";
 import { useUser } from "@/hooks/use-user";
 
-export const Profile = () => {
+const Profile = () => {
   const [avatarUrl, setAvatarUrl] = React.useState("");
   const [loading, setLoading] = React.useState(false);
   const { user } = useUser();
@@ -104,3 +104,5 @@ export const Profile = () => {
     </div>
   );
 };
+
+export default Profile;

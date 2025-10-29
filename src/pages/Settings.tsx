@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
 import { useState } from "react";
 
-export const Settings = () => {
+const Settings = () => {
   const [notificationsEnabled, setNotificationsEnabled] = useState(true);
   const [darkMode, setDarkMode] = useState(false);
 
@@ -41,3 +41,5 @@ export const Settings = () => {
     </div>
   );
 };
+
+export default Settings;
