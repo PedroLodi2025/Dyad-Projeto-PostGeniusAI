@@ -1,7 +1,6 @@
 "use client";
 
 import * as React from "react";
-import { cn } from "@/lib/utils";
 import { SidebarItem } from "@/components/ui/sidebar-item";
 import { useLocation } from "react-router-dom";
 import { User } from "lucide-react";
@@ -14,7 +13,7 @@ const SIDEBAR_ITEMS = [
 
 export const Sidebar = () => {
   const location = useLocation();
-  const activePath = location.pathname === "/" ? "/dashboard" : location.pathname;
+  const activePath = location.pathname;
 
   return (
     <aside className="hidden md:flex md:w-64 md:flex-col md:fixed md:inset-y-0 z-50">

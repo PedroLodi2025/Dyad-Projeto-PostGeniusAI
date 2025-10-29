@@ -1,35 +1,36 @@
 "use client";
 
 import * as React from "react";
+import { Link } from "react-router-dom";
 import { cn } from "@/lib/utils";
-import { usePathname, Link } from "react-router-dom";
-import { LucideIcon } from "lucide-react";
+import * as Icons from "lucide-react";
 
-export interface SidebarItemProps {
+const LucideIcon = ({ name, ...props }: { name: string } & React.ComponentProps<"svg">) => {
+  const Icon = Icons[name as keyof typeof Icons];
+  if (!Icon) {
+    return null;
+  }
+  return <Icon {...props} />;
+};
+
+interface SidebarItemProps {
   label: string;
   icon: string;
   path: string;
-  isActive?: boolean;
+  isActive: boolean;
 }
 
 export const SidebarItem = ({ label, icon, path, isActive }: SidebarItemProps) => {
-  const pathname = usePathname();
-  const Icon = React.useMemo(() => React.lazy(() => import(`lucide-react/${icon}`)), [icon]);
-
   return (
     <Link
       to={path}
       className={cn(
-        "flex items-center px-3 py-2 text-sm font-medium rounded-md transition-colors",
-        isActive
-          ? "bg-primary text-primary-foreground"
-          : "text-foreground hover:bg-accent hover:text-accent-foreground"
+        "flex items-center gap-3 rounded-lg px-3 py-2 text-sidebar-foreground transition-all hover:bg-sidebar-accent hover:text-sidebar-accent-foreground",
+        isActive && "bg-sidebar-accent text-sidebar-accent-foreground"
       )}
     >
-      <React.Suspense fallback={<div className="w-4 h-4" />}>
-            <Icon className="w-4 h-4 mr-2" />
-          </React.Suspense>
-      <span>{label}</span>
+      <LucideIcon name={icon} className="h-4 w-4" />
+      {label}
     </Link>
   );
 };
