@@ -107,11 +107,13 @@ export const Dashboard = () => {
       {/* Sidebar */}
       <aside className="w-80 bg-white border-r border-gray-200 flex flex-col">
         <div className="p-6 border-b border-gray-200">
-          <div className="flex items-center space-x-3">
-            <div className="w-10 h-10 bg-gradient-to-r from-purple-600 to-pink-600 rounded-lg flex items-center justify-center">
-              <Sparkles className="w-6 h-6 text-white" />
-            </div>
-            <h1 className="text-xl font-bold text-gray-900">Instagram AI Creator</h1>
+          <div className="flex flex-col items-center">
+            <img 
+              src="https://i.imgur.com/UPly5RX.png" 
+              alt="PostGeniusAI Logo" 
+              className="w-16 h-16 mb-4 object-contain"
+            />
+            <h1 className="text-xl font-bold text-gray-900">PostGeniusAI</h1>
           </div>
         </div>
         
