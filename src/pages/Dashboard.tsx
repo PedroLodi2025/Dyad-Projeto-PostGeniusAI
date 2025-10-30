@@ -283,28 +283,28 @@ export const Dashboard = () => {
             </h3>
             <div className="grid grid-cols-1 gap-6">
               <Button 
-                className="h-32 flex flex-col items-center justify-center bg-gray-900 hover:bg-gray-800 border border-gray-700"
+                className="h-32 flex flex-col items-center justify-center bg-yellow-600 hover:bg-yellow-700 border border-yellow-500"
                 onClick={() => handleContentSelect("single")}
               >
-                <Image className="w-16 h-16 text-blue-400 mb-4" />
+                <Image className="w-16 h-16 text-yellow-200 mb-4" />
                 <span className="text-xl font-medium text-white">Post Único</span>
-                <span className="text-sm text-gray-400">1 imagem</span>
+                <span className="text-sm text-yellow-200">1 imagem</span>
               </Button>
               <Button 
-                className="h-32 flex flex-col items-center justify-center bg-gray-900 hover:bg-gray-800 border border-gray-700"
+                className="h-32 flex flex-col items-center justify-center bg-yellow-600 hover:bg-yellow-700 border border-yellow-500"
                 onClick={() => handleContentSelect("carousel")}
               >
-                <Image className="w-16 h-16 text-green-400 mb-4" />
+                <Image className="w-16 h-16 text-yellow-200 mb-4" />
                 <span className="text-xl font-medium text-white">Carrossel</span>
-                <span className="text-sm text-gray-400">2-5 imagens</span>
+                <span className="text-sm text-yellow-200">2-5 imagens</span>
               </Button>
               <Button 
-                className="h-32 flex flex-col items-center justify-center bg-gray-900 hover:bg-gray-800 border border-gray-700"
+                className="h-32 flex flex-col items-center justify-center bg-yellow-600 hover:bg-yellow-700 border border-yellow-500"
                 onClick={() => handleContentSelect("story")}
               >
-                <Video className="w-16 h-16 text-purple-400 mb-4" />
+                <Video className="w-16 h-16 text-yellow-200 mb-4" />
                 <span className="text-xl font-medium text-white">Story</span>
-                <span className="text-sm text-gray-400">3-5 imagens</span>
+                <span className="text-sm text-yellow-200">3-5 imagens</span>
               </Button>
             </div>
             <div className="mt-8 flex justify-center">
