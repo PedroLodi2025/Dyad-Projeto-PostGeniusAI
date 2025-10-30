@@ -25,26 +25,35 @@ export const Login = () => {
       const { createClient } = await import("@/utils/supabase/client");
       const supabase = createClient();
 
+      console.log("Starting auth process for:", email);
+      console.log("Is login mode:", isLogin);
+
       if (isLogin) {
         // Login
-        const { error } = await supabase.auth.signInWithPassword({
+        console.log("Attempting login...");
+        const { data, error } = await supabase.auth.signInWithPassword({
           email,
           password,
         });
 
+        console.log("Login response:", { data, error });
+
         if (error) {
+          console.error("Login error:", error);
           toast({ 
             title: "Erro de autenticação", 
             description: error.message,
             variant: "destructive"
           });
         } else {
+          console.log("Login successful:", data);
           toast({ title: "Login realizado com sucesso!" });
           navigate("/");
         }
       } else {
         // Registration
-        const { error } = await supabase.auth.signUp({
+        console.log("Attempting registration...");
+        const { data, error } = await supabase.auth.signUp({
           email,
           password,
           options: { 
@@ -52,22 +61,29 @@ export const Login = () => {
           }
         });
 
+        console.log("Registration response:", { data, error });
+
         if (error) {
+          console.error("Registration error:", error);
           toast({ 
             title: "Erro no cadastro", 
             description: error.message,
             variant: "destructive"
           });
         } else {
+          console.log("Registration successful:", data);
           toast({ 
             title: "Cadastro realizado com sucesso!", 
             description: "Verifique seu email para confirmar a conta",
             variant: "default"
           });
           setIsLogin(true); // Switch to login view after successful registration
+          setEmail("");
+          setPassword("");
         }
       }
     } catch (error) {
+      console.error("Unexpected error:", error);
       toast({ 
         title: "Erro inesperado", 
         description: "Ocorreu um erro inesperado. Tente novamente.",
