@@ -98,8 +98,7 @@ export const Dashboard = () => {
 
   const handleContentSelect = (type: "single" | "carousel" | "story") => {
     setShowContentModal(false);
-    // Aqui você redirecionaria para o fluxo de criação do post
-    console.log(`Criando post do tipo: ${type}`);
+    navigate(`/create-post?type=${type}`);
   };
 
   return (

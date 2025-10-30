@@ -1,8 +1,9 @@
-import { BrowserRouter, Routes, Route } from "react-router-dom";
+import { BrowserRouter, Routes, Route, useLocation, useNavigate } from "react-router-dom";
 import { SessionContextProvider } from "@supabase/auth-helpers-react";
 import { createClient } from "@/utils/supabase/client";
 import Login from "./pages/Login";
 import Dashboard from "./pages/Dashboard";
+import CreatePost from "./pages/CreatePost";
 import Studio from "./pages/Studio";
 import Profile from "./pages/Profile";
 import Settings from "./pages/Settings";
@@ -24,11 +25,22 @@ const App = () => (
         <Route path="/templates" element={<Templates />} />
         <Route path="/schedule" element={<Schedule />} />
         <Route path="/analytics" element={<Analytics />} />
+        <Route path="/create-post" element={<CreatePostWrapper />} />
         <Route path="/" element={<Dashboard />} />
         <Route path="*" element={<NotFound />} />
       </Routes>
     </BrowserRouter>
   </SessionContextProvider>
 );
+
+// Wrapper component to handle URL parameters
+const CreatePostWrapper = () => {
+  const location = useLocation();
+  const navigate = useNavigate();
+  const searchParams = new URLSearchParams(location.search);
+  const contentType = searchParams.get('type') as "single" | "carousel" | "story" || "single";
+
+  return <CreatePost contentType={contentType} />;
+};
 
 export default App;
