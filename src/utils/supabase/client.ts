@@ -1,6 +1,6 @@
 "use client";
 
-import { createClient as supabaseCreateClient } from "@supabase/auth-helpers-react";
+import { createClient } from "@supabase/auth-helpers-react";
 
 const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
 const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY;
@@ -14,7 +14,7 @@ let supabaseInstance: any = null;
 
 export const createClient = () => {
   if (!supabaseInstance) {
-    supabaseInstance = supabaseCreateClient(supabaseUrl, supabaseAnonKey, {
+    supabaseInstance = createClient(supabaseUrl, supabaseAnonKey, {
       auth: {
         persistSession: true,
         autoRefreshToken: true,
