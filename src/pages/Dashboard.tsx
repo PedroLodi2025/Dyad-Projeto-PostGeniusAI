@@ -111,7 +111,7 @@ export const Dashboard = () => {
             <img 
               src="https://i.imgur.com/UPly5RX.png" 
               alt="PostGeniusAI Logo" 
-              className="w-16 h-16 mb-4 object-contain"
+              className="w-32 h-32 mb-4 object-contain"
             />
             <h1 className="text-xl font-bold text-gray-900">PostGeniusAI</h1>
           </div>
