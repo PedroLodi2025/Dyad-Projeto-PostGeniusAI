@@ -18,7 +18,19 @@ export const Login = () => {
 
   const handleAuth = async (e: React.FormEvent) => {
     e.preventDefault();
+    
+    // Validação básica
+    if (!email || !password) {
+      toast({
+        title: "Campos obrigatórios",
+        description: "Por favor, preencha todos os campos.",
+        variant: "destructive"
+      });
+      return;
+    }
+
     setLoading(true);
+    console.log("Form submitted with:", { email, password, isLogin });
 
     try {
       // Dynamically import to avoid circular dependency
@@ -42,7 +54,7 @@ export const Login = () => {
           console.error("Login error:", error);
           toast({ 
             title: "Erro de autenticação", 
-            description: error.message,
+            description: error.message || "Email ou senha incorretos",
             variant: "destructive"
           });
         } else {
@@ -67,7 +79,7 @@ export const Login = () => {
           console.error("Registration error:", error);
           toast({ 
             title: "Erro no cadastro", 
-            description: error.message,
+            description: error.message || "Não foi possível criar a conta. Tente novamente.",
             variant: "destructive"
           });
         } else {
