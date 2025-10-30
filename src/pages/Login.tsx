@@ -60,7 +60,7 @@ export const Login = () => {
         } else {
           console.log("Login successful:", data);
           toast({ title: "Login realizado com sucesso!" });
-          navigate("/");
+          navigate("/"); // Redireciona para a página principal após o login
         }
       } else {
         // Registration
@@ -93,7 +93,7 @@ export const Login = () => {
               description: "Verifique seu email para confirmar a conta",
               variant: "default"
             });
-            setIsLogin(true); // Switch to login view after successful registration
+            setIsLogin(true); // Volta para a tela de login após o cadastro
             setEmail("");
             setPassword("");
           } else if (data.session) {
@@ -103,7 +103,7 @@ export const Login = () => {
               description: "Sua conta foi criada e você está logado",
               variant: "default"
             });
-            navigate("/");
+            navigate("/"); // Redireciona para a página principal após o cadastro e login
           }
         }
       }
@@ -152,7 +152,7 @@ export const Login = () => {
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="password" className="text-label" className="text-gray-700">Senha</Label>
+              <Label htmlFor="password" className="text-gray-700">Senha</Label> {/* Corrected class here */}
               <Input
                 id="password"
                 type="password"
