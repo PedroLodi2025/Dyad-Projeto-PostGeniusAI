@@ -7,7 +7,6 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { useToast } from "@/hooks/use-toast";
-import { createClient } from "@/utils/supabase/client";
 
 export const Login = () => {
   const [email, setEmail] = React.useState("");
@@ -16,54 +15,66 @@ export const Login = () => {
   const [isLogin, setIsLogin] = React.useState(true);
   const navigate = useNavigate();
   const { toast } = useToast();
-  const supabase = createClient();
 
   const handleAuth = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
 
-    if (isLogin) {
-      // Login
-      const { error } = await supabase.auth.signInWithPassword({
-        email,
-        password,
-      });
+    try {
+      // Dynamically import to avoid circular dependency
+      const { createClient } = await import("@/utils/supabase/client");
+      const supabase = createClient();
 
-      if (error) {
-        toast({ 
-          title: "Erro de autenticação", 
-          description: error.message,
-          variant: "destructive"
+      if (isLogin) {
+        // Login
+        const { error } = await supabase.auth.signInWithPassword({
+          email,
+          password,
         });
-      } else {
-        toast({ title: "Login realizado com sucesso!" });
-        navigate("/");
-      }
-    } else {
-      // Registration
-      const { error } = await supabase.auth.signUp({
-        email,
-        password,
-        options: { 
-          emailRedirectTo: window.location.origin 
+
+        if (error) {
+          toast({ 
+            title: "Erro de autenticação", 
+            description: error.message,
+            variant: "destructive"
+          });
+        } else {
+          toast({ title: "Login realizado com sucesso!" });
+          navigate("/");
         }
-      });
-
-      if (error) {
-        toast({ 
-          title: "Erro no cadastro", 
-          description: error.message,
-          variant: "destructive"
-        });
       } else {
-        toast({ 
-          title: "Cadastro realizado com sucesso!", 
-          description: "Verifique seu email para confirmar a conta",
-          variant: "default"
+        // Registration
+        const { error } = await supabase.auth.signUp({
+          email,
+          password,
+          options: { 
+            emailRedirectTo: window.location.origin 
+          }
         });
-        setIsLogin(true); // Switch to login view after successful registration
+
+        if (error) {
+          toast({ 
+            title: "Erro no cadastro", 
+            description: error.message,
+            variant: "destructive"
+          });
+        } else {
+          toast({ 
+            title: "Cadastro realizado com sucesso!", 
+            description: "Verifique seu email para confirmar a conta",
+            variant: "default"
+          });
+          setIsLogin(true); // Switch to login view after successful registration
+        }
       }
+    } catch (error) {
+      toast({ 
+        title: "Erro inesperado", 
+        description: "Ocorreu um erro inesperado. Tente novamente.",
+        variant: "destructive"
+      });
     }
+    
     setLoading(false);
   };
 

@@ -6,14 +6,12 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
-import { useSupabaseClient } from "@supabase/auth-helpers-react";
 import { useUser } from "@/hooks/use-user";
 
 const Profile = () => {
   const [avatarUrl, setAvatarUrl] = React.useState("");
   const [loading, setLoading] = React.useState(false);
   const { user } = useUser();
-  const supabase = useSupabaseClient();
   const { toast } = useToast();
 
   React.useEffect(() => {
@@ -27,6 +25,10 @@ const Profile = () => {
       setLoading(true);
       const file = e.target.files?.[0];
       if (!file) return;
+
+      // Dynamically import to avoid circular dependency
+      const { createClient } = await import("@/utils/supabase/client");
+      const supabase = createClient();
 
       const fileExt = file.name.split(".").pop();
       const fileName = `${user?.id}.${fileExt}`;
@@ -48,9 +50,9 @@ const Profile = () => {
       if (error) throw error;
 
       setAvatarUrl(data.publicUrl);
-      toast({ title: "Avatar updated successfully" });
+      toast({ title: "Avatar atualizado com sucesso" });
     } catch (error) {
-      toast({ title: "Error updating avatar", description: error.message, variant: "destructive" });
+      toast({ title: "Erro ao atualizar avatar", description: error.message, variant: "destructive" });
     } finally {
       setLoading(false);
     }

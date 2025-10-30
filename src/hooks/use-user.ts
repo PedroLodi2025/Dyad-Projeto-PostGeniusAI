@@ -2,7 +2,9 @@
 
 import * as React from "react";
 import { useQuery } from "@tanstack/react-query";
-import { createClient } from "@/utils/supabase/client";
+
+// Use type import only to avoid circular dependency
+type SupabaseClient = any;
 
 export const useUser = () => {
   const [user, setUser] = React.useState<any>(null);
@@ -10,6 +12,8 @@ export const useUser = () => {
 
   React.useEffect(() => {
     const fetchUser = async () => {
+      // Dynamically import to avoid circular dependency
+      const { createClient } = await import("@/utils/supabase/client");
       const supabase = createClient();
       const {
         data: { user },

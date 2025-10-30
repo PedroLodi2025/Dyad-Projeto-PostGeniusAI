@@ -9,4 +9,12 @@ if (!supabaseUrl || !supabaseAnonKey) {
   throw new Error("Supabase URL or Anon Key is not defined");
 }
 
-export const createClient = () => supabaseCreateClient(supabaseUrl, supabaseAnonKey);
+// Singleton pattern to avoid multiple instances
+let supabaseInstance: any = null;
+
+export const createClient = () => {
+  if (!supabaseInstance) {
+    supabaseInstance = supabaseCreateClient(supabaseUrl, supabaseAnonKey);
+  }
+  return supabaseInstance;
+};
