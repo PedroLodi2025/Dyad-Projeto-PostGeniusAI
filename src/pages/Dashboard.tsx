@@ -3,205 +3,699 @@
 import * as React from "react";
 import { useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Textarea } from "@/components/ui/textarea";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Image, Sparkles, Download, Share2, Heart, MessageCircle, Eye } from "lucide-react";
+import { 
+  BarChart3, 
+  Users, 
+  Heart, 
+  Eye, 
+  MessageCircle, 
+  TrendingUp,
+  Calendar,
+  Sparkles,
+  Image,
+  FileText,
+  Video,
+  Download,
+  Share2,
+  Plus
+} from "lucide-react";
 
 export const Dashboard = () => {
-  const [prompt, setPrompt] = React.useState("");
-  const [loading, setLoading] = React.useState(false);
-  const [generatedPosts, setGeneratedPosts] = React.useState<any[]>([]);
   const navigate = useNavigate();
 
-  const generatePost = async () => {
-    if (!prompt.trim()) return;
-    
-    setLoading(true);
-    
-    // Simulação de geração de post por IA
-    setTimeout(() => {
-      const newPost = {
-        id: Date.now(),
-        type: Math.random() > 0.5 ? "image" : "text",
-        content: prompt,
-        imageUrl: `https://picsum.photos/400/400?random=${Date.now()}`,
-        likes: Math.floor(Math.random() * 100),
-        comments: Math.floor(Math.random() * 20),
-        views: Math.floor(Math.random() * 500),
-        timestamp: new Date().toLocaleString(),
-      };
-      
-      setGeneratedPosts([newPost, ...generatedPosts]);
-      setLoading(false);
-      setPrompt("");
-    }, 2000);
-  };
+  const stats = [
+    { title: "Seguidores", value: "12.5K", change: "+12%", icon: Users, color: "text-blue-600" },
+    { title: "Engajamento", value: "8.5%", change: "+2.3%", icon: Heart, color: "text-red-600" },
+    { title: "Alcance", value: "45K", change: "+8%", icon: Eye, color: "text-green-600" },
+    { title: "Impressões", value: "120K", change: "+15%", icon: TrendingUp, color: "text-purple-600" }
+  ];
 
-  const handleKeyPress = (e: React.KeyboardEvent) => {
-    if (e.key === "Enter" && !e.shiftKey) {
-      e.preventDefault();
-      generatePost();
+  const recentPosts = [
+    {
+      id: 1,
+      type: "image",
+      title: "Post de Produto",
+      content: "Lançamento do novo produto X com 20% de desconto",
+      likes: 1250,
+      comments: 89,
+      reach: 8500,
+      timestamp: "2 horas atrás"
+    },
+    {
+      id: 2,
+      type: "text",
+      title: "Dica de Marketing",
+      content: "5 dicas de marketing digital para iniciantes",
+      likes: 980,
+      comments: 45,
+      reach: 7200,
+      timestamp: "1 dia atrás"
+    },
+    {
+      id: 3,
+      type: "video",
+      title: "Tutorial Rápido",
+      content: "Como criar conteúdo viral em 3 passos",
+      likes: 750,
+      comments: 32,
+      reach: 5600,
+      timestamp: "3 dias atrás"
     }
-  };
+  ];
+
+  const scheduledPosts = [
+    {
+      id: 1,
+      title: "Post de Natal",
+      content: "Ofertas especiais de Natal",
+      date: "2024-12-25",
+      time: "09:00",
+      platform: "Instagram"
+    },
+    {
+      id: 2,
+      title: "Conteúdo Educativo",
+      content: "Novas tendências de marketing 2025",
+      date: "2024-12-26",
+      time: "14:00",
+      platform: "Instagram"
+    }
+  ];
 
   return (
-    <div className="container mx-auto py-8 px-4">
-      <div className="flex justify-between items-center mb-8">
-        <div>
-          <h1 className="text-3xl font-bold">Gerador de Posts Instagram</h1>
-          <p className="text-gray-600">Crie conteúdo incrível com inteligência artificial</p>
-        </div>
-        <Button variant="outline" onClick={() => navigate("/login")}>
-          Sair
-        </Button>
-      </div>
-
-      <Tabs defaultValue="generate" className="space-y-6">
-        <TabsList className="grid w-full grid-cols-3">
-          <TabsTrigger value="generate">Gerar Post</TabsTrigger>
-          <TabsTrigger value="gallery">Galeria</TabsTrigger>
-          <TabsTrigger value="analytics">Análise</TabsTrigger>
-        </TabsList>
-
-        <TabsContent value="generate" className="space-y-6">
-          <Card>
-            <CardHeader>
-              <CardTitle className="flex items-center gap-2">
-                <Sparkles className="w-5 h-5" />
-                Gerar Novo Post
-              </CardTitle>
-              <CardDescription>
-                Descreva o tipo de post que você quer criar e a IA irá gerar para você
-              </CardDescription>
-            </CardHeader>
-            <CardContent className="space-y-4">
-              <div>
-                <Label htmlFor="prompt">Descrição do Post</Label>
-                <Textarea
-                  id="prompt"
-                  placeholder="Ex: Uma foto de praia ensolarada com pessoas se divertindo, estilo tropical e vibrante..."
-                  value={prompt}
-                  onChange={(e) => setPrompt(e.target.value)}
-                  onKeyPress={handleKeyPress}
-                  className="min-h-[100px] mt-2"
-                />
+    <div className="min-h-screen bg-gradient-to-br from-purple-50 to-pink-50">
+      {/* Header */}
+      <header className="bg-white shadow-sm border-b">
+        <div className="container mx-auto px-4 py-4">
+          <div className="flex justify-between items-center">
+            <div className="flex items-center space-x-4">
+              <div className="w-10 h-10 bg-gradient-to-r from-purple-600 to-pink-600 rounded-lg flex items-center justify-center">
+                <Sparkles className="w-6 h-6 text-white" />
               </div>
-              <Button 
-                onClick={generatePost} 
-                disabled={loading || !prompt.trim()}
-                className="w-full"
-              >
-                {loading ? "Gerando..." : "Gerar Post com IA"}
+              <h1 className="text-2xl font-bold bg-gradient-to-r from-purple-600 to-pink-600 bg-clip-text text-transparent">
+                PostGenius AI
+              </h1>
+            </div>
+            <div className="flex items-center space-x-4">
+              <Button variant="outline" size="sm">
+                <Calendar className="w-4 h-4 mr-2" />
+                Agendar
               </Button>
-            </CardContent>
-          </Card>
-        </TabsContent>
+              <Button onClick={() => navigate("/login")} variant="outline" size="sm">
+                Sair
+              </Button>
+            </div>
+          </div>
+        </div>
+      </header>
 
-        <TabsContent value="gallery" className="space-y-6">
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {generatedPosts.map((post) => (
-              <Card key={post.id} className="overflow-hidden">
-                <div className="relative">
-                  {post.type === "image" ? (
-                    <img 
-                      src={post.imageUrl} 
-                      alt="Generated post" 
-                      className="w-full h-64 object-cover"
-                    />
-                  ) : (
-                    <div className="w-full h-64 bg-gradient-to-br from-purple-100 to-pink-100 flex items-center justify-center p-4">
-                      <p className="text-center text-gray-700">{post.content}</p>
-                    </div>
-                  )}
-                  <div className="absolute top-2 right-2">
-                    <Badge variant={post.type === "image" ? "default" : "secondary"}>
-                      {post.type === "image" ? "Imagem" : "Texto"}
-                    </Badge>
+      {/* Main Content */}
+      <main className="container mx-auto px-4 py-8">
+        {/* Welcome Section */}
+        <div className="mb-8">
+          <h2 className="text-3xl font-bold text-gray-900 mb-2">Bem-vindo de volta!</h2>
+          <p className="text-gray-600">Aqui está seu resumo de performance e insights</p>
+        </div>
+
+        {/* Stats Cards */}
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+          {stats.map((stat, index) => (
+            <Card key={index} className="bg-white/80 backdrop-blur-sm border border-white/20">
+              <CardContent className="p-6">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <p className="text-sm font-medium text-gray-600">{stat.title}</p>
+                    <p className="text-2xl font-bold text-gray-900">{stat.value}</p>
+                    <p className="text-xs text-green-600 font-medium">{stat.change}</p>
+                  </div>
+                  <div className={`p-3 rounded-lg bg-gray-100`}>
+                    <stat.icon className={`w-6 h-6 ${stat.color}`} />
                   </div>
                 </div>
-                <CardContent className="p-4">
-                  <div className="flex items-center justify-between text-sm text-gray-600 mb-3">
-                    <span>{post.timestamp}</span>
-                    <div className="flex gap-4">
-                      <span className="flex items-center gap-1">
-                        <Heart className="w-4 h-4" />
-                        {post.likes}
-                      </span>
-                      <span className="flex items-center gap-1">
-                        <MessageCircle className="w-4 h-4" />
-                        {post.comments}
-                      </span>
-                      <span className="flex items-center gap-1">
-                        <Eye className="w-4 h-4" />
-                        {post.views}
-                      </span>
-                    </div>
+              </CardContent>
+            </Card>
+          ))}
+        </div>
+
+        {/* Main Tabs */}
+        <Tabs defaultValue="content" className="space-y-6">
+          <TabsList className="grid w-full grid-cols-4">
+            <TabsTrigger value="content">Criar Conteúdo</TabsTrigger>
+            <TabsTrigger value="gallery">Galeria</TabsTrigger>
+            <TabsTrigger value="analytics">Análise</TabsTrigger>
+            <TabsTrigger value="schedule">Agendamentos</TabsTrigger>
+          </TabsList>
+
+          {/* Create Content Tab */}
+          <TabsContent value="content" className="space-y-6">
+            <Card className="bg-white/80 backdrop-blur-sm border border-white/20">
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2">
+                  <Sparkles className="w-5 h-5 text-purple-600" />
+                  Criar Novo Conteúdo
+                </CardTitle>
+                <CardDescription>
+                  Use a IA para gerar posts incríveis para suas redes sociais
+                </CardDescription>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                  <Button 
+                    className="h-32 flex flex-col gap-2 bg-gradient-to-r from-purple-100 to-pink-100 hover:from-purple-200 hover:to-pink-200"
+                    onClick={() => navigate("/studio")}
+                  >
+                    <Image className="w-8 h-8 text-purple-600" />
+                    <span className="font-medium">Gerar Imagem</span>
+                    <span className="text-xs text-gray-600">Crie imagens com IA</span>
+                  </Button>
+                  <Button 
+                    className="h-32 flex flex-col gap-2 bg-gradient-to-r from-blue-100 to-cyan-100 hover:from-blue-200 hover:to-cyan-200"
+                    onClick={() => navigate("/studio")}
+                  >
+                    <FileText className="w-8 h-8 text-blue-600" />
+                    <span className="font-medium">Gerar Texto</span>
+                    <span className="text-xs text-gray-600">Crie textos com IA</span>
+                  </Button>
+                  <Button 
+                    className="h-32 flex flex-col gap-2 bg-gradient-to-r from-green-100 to-emerald-100 hover:from-green-200 hover:to-emerald-200"
+                    onClick={() => navigate("/studio")}
+                  >
+                    <Video className="w-8 h-8 text-green-600" />
+                    <span className="font-medium">Gerar Vídeo</span>
+                    <span className="text-xs text-gray-600">Crie vídeos com IA</span>
+                  </Button>
+                </div>
+              </CardContent>
+            </Card>
+          </TabsContent>
+
+          {/* Gallery Tab */}
+          <TabsContent value="gallery" className="space-y-6">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+              {recentPosts.map((post) => (
+                <Card key={post.id} className="bg-white/80 backdrop-blur-sm border border-white/20 overflow-hidden">
+                  <div className="relative h-48 bg-gradient-to-br from-purple-100 to-pink-100 flex items-center justify-center">
+                    {post.type === "image" && (
+                      <Image className="w-16 h-16 text-purple-600" />
+                    )}
+                    {post.type === "text" && (
+                      <FileText className="w-16 h-16 text-blue-600" />
+                    )}
+                    {post.type === "video" && (
+                      <Video className="w-16 h-16 text-green-600" />
+                    )}
+                    <Badge className="absolute top-2 right-2">
+                      {post.type === "image" ? "Imagem" : post.type === "text" ? "Texto" : "Vídeo"}
+                    </Badge>
                   </div>
-                  <div className="flex gap-2">
-                    <Button size="sm" variant="outline" className="flex-1">
-                      <Download className="w-4 h-4 mr-1" />
-                      Baixar
-                    </Button>
-                    <Button size="sm" variant="outline" className="flex-1">
-                      <Share2 className="w-4 h-4 mr-1" />
-                      Compartilhar
-                    </Button>
+                  <CardContent className="p-4">
+                    <h3 className="font-semibold text-gray-900 mb-1">{post.title}</h3>
+                    <p className="text-sm text-gray-600 mb-3">{post.content}</p>
+                    <div className="flex items-center justify-between text-xs text-gray-500 mb-3">
+                      <span>{post.timestamp}</span>
+                      <div className="flex gap-3">
+                        <span className="flex items-center gap-1">
+                          <Heart className="w-3 h-3" />
+                          {post.likes}
+                        </span>
+                        <span className="flex items-center gap-1">
+                          <MessageCircle className="w-3 h-3" />
+                          {post.comments}
+                        </span>
+                        <span className="flex items-center gap-1">
+                          <Eye className="w-3 h-3" />
+                          {post.reach}
+                        </span>
+                      </div>
+                    </div>
+                    <div className="flex gap-2">
+                      <Button size="sm" variant="outline" className="flex-1">
+                        <Download className="w-4 h-4 mr-1" />
+                        Baixar
+                      </Button>
+                      <Button size="sm" variant="outline" className="flex-1">
+                        <Share2 className="w-4 h-4 mr-1" />
+                        Compartilhar
+                      </Button>
+                    </div>
+                  </CardContent>
+                </Card>
+              ))}
+            </div>
+          </TabsContent>
+
+          {/* Analytics Tab */}
+          <TabsContent value="analytics" className="space-y-6">
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+              <Card className="bg-white/80 backdrop-blur-sm border border-white/20">
+                <CardHeader>
+                  <CardTitle className="flex items-center gap-2">
+                    <BarChart3 className="w-5 h-5 text-purple-600" />
+                    Insights
+                  </CardTitle>
+                  <CardDescription>
+                    Melhores horários e dias para postar
+                  </CardDescription>
+                </CardHeader>
+                <CardContent className="space-y-4">
+                  <div className="flex items-center justify-between">
+                    <span>Melhor horário</span>
+                    <Badge className="bg-green-100 text-green-800">14:00 - 16:00</Badge>
+                  </div>
+                  <div className="flex items-center justify-between">
+                    <span>Melhor dia</span>
+                    <Badge className="bg-blue-100 text-blue-800">Quarta-feira</Badge>
+                  </div>
+                  <div className="mt-4">
+                    <h4 className="font-medium mb-2">Recomendações</h4>
+                    <ul className="text-sm text-gray-600 space-y-1">
+                      <li>• Publique entre 14h e 16h para melhor engajamento</li>
+                      <li>• Quarta-feiras são os dias com mais interações</li>
+                      <li>• Use hashtags relevantes para aumentar alcance</li>
+                    </ul>
                   </div>
                 </CardContent>
               </Card>
-            ))}
-          </div>
-          {generatedPosts.length === 0 && (
-            <Card>
-              <CardContent className="text-center py-8">
-                <Image className="w-12 h-12 mx-auto text-gray-400 mb-4" />
-                <p className="text-gray-600">Nenhum post gerado ainda</p>
-                <p className="text-sm text-gray-500">Vá para a aba "Gerar Post" para começar</p>
-              </CardContent>
-            </Card>
-          )}
-        </TabsContent>
 
-        <TabsContent value="analytics" className="space-y-6">
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            <Card>
-              <CardHeader className="pb-2">
-                <CardTitle className="text-sm font-medium">Posts Gerados</CardTitle>
-              </CardHeader>
-              <CardContent>
-                <div className="text-2xl font-bold">{generatedPosts.length}</div>
-                <p className="text-xs text-muted-foreground">Total de posts criados</p>
-              </CardContent>
-            </Card>
-            <Card>
-              <CardHeader className="pb-2">
-                <CardTitle className="text-sm font-medium">Engajamento Total</CardTitle>
-              </CardHeader>
-              <CardContent>
-                <div className="text-2xl font-bold">
-                  {generatedPosts.reduce((sum, post) => sum + post.likes + post.comments, 0)}
-                </div>
-                <p className="text-xs text-muted-foreground">Likes + Comments</p>
-              </CardContent>
-            </Card>
-            <Card>
-              <CardHeader className="pb-2">
-                <CardTitle className="text-sm font-medium">Visualizações</CardTitle>
-              </CardHeader>
-              <CardContent>
-                <div className="text-2xl font-bold">
-                  {generatedPosts.reduce((sum, post) => sum + post.views, 0)}
-                </div>
-                <p className="text-xs text-muted-foreground">Total de visualizações</p>
-              </CardContent>
-            </Card>
+              <Card className="bg-white/80 backdrop-blur-sm border border-white/20">
+                <CardHeader>
+                  <CardTitle>Posts Mais Populares</CardTitle>
+                  <CardDescription>
+                    Seus posts com melhor performance
+                  </CardDescription>
+                </CardHeader>
+                <CardContent className="space-y-4">
+                  {recentPosts.slice(0, 3).map((post, index) =>
+Vou continuar a refazer as páginas com base nas imagens fornecidas. Primeiro, vou criar a página do Dashboard principal.
+
+<dyad-write path="src/pages/Dashboard.tsx" description="Creating main dashboard page based on the provided image">
+"use client";
+
+import * as React from "react";
+import { useNavigate } from "react-router-dom";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { 
+  BarChart3, 
+  Users, 
+  Heart, 
+  Eye, 
+  MessageCircle, 
+  TrendingUp,
+  Calendar,
+  Sparkles,
+  Image,
+  FileText,
+  Video,
+  Download,
+  Share2,
+  Plus
+} from "lucide-react";
+
+export const Dashboard = () => {
+  const navigate = useNavigate();
+
+  const stats = [
+    { title: "Seguidores", value: "12.5K", change: "+12%", icon: Users, color: "text-blue-600" },
+    { title: "Engajamento", value: "8.5%", change: "+2.3%", icon: Heart, color: "text-red-600" },
+    { title: "Alcance", value: "45K", change: "+8%", icon: Eye, color: "text-green-600" },
+    { title: "Impressões", value: "120K", change: "+15%", icon: TrendingUp, color: "text-purple-600" }
+  ];
+
+  const recentPosts = [
+    {
+      id: 1,
+      type: "image",
+      title: "Post de Produto",
+      content: "Lançamento do novo produto X com 20% de desconto",
+      likes: 1250,
+      comments: 89,
+      reach: 8500,
+      timestamp: "2 horas atrás"
+    },
+    {
+      id: 2,
+      type: "text",
+      title: "Dica de Marketing",
+      content: "5 dicas de marketing digital para iniciantes",
+      likes: 980,
+      comments: 45,
+      reach: 7200,
+      timestamp: "1 dia atrás"
+    },
+    {
+      id: 3,
+      type: "video",
+      title: "Tutorial Rápido",
+      content: "Como criar conteúdo viral em 3 passos",
+      likes: 750,
+      comments: 32,
+      reach: 5600,
+      timestamp: "3 dias atrás"
+    }
+  ];
+
+  const scheduledPosts = [
+    {
+      id: 1,
+      title: "Post de Natal",
+      content: "Ofertas especiais de Natal",
+      date: "2024-12-25",
+      time: "09:00",
+      platform: "Instagram"
+    },
+    {
+      id: 2,
+      title: "Conteúdo Educativo",
+      content: "Novas tendências de marketing 2025",
+      date: "2024-12-26",
+      time: "14:00",
+      platform: "Instagram"
+    }
+  ];
+
+  return (
+    <div className="min-h-screen bg-gradient-to-br from-purple-50 to-pink-50">
+      {/* Header */}
+      <header className="bg-white shadow-sm border-b">
+        <div className="container mx-auto px-4 py-4">
+          <div className="flex justify-between items-center">
+            <div className="flex items-center space-x-4">
+              <div className="w-10 h-10 bg-gradient-to-r from-purple-600 to-pink-600 rounded-lg flex items-center justify-center">
+                <Sparkles className="w-6 h-6 text-white" />
+              </div>
+              <h1 className="text-2xl font-bold bg-gradient-to-r from-purple-600 to-pink-600 bg-clip-text text-transparent">
+                PostGenius AI
+              </h1>
+            </div>
+            <div className="flex items-center space-x-4">
+              <Button variant="outline" size="sm">
+                <Calendar className="w-4 h-4 mr-2" />
+                Agendar
+              </Button>
+              <Button onClick={() => navigate("/login")} variant="outline" size="sm">
+                Sair
+              </Button>
+            </div>
           </div>
-        </TabsContent>
-      </Tabs>
+        </div>
+      </header>
+
+      {/* Main Content */}
+      <main className="container mx-auto px-4 py-8">
+        {/* Welcome Section */}
+        <div className="mb-8">
+          <h2 className="text-3xl font-bold text-gray-900 mb-2">Bem-vindo de volta!</h2>
+          <p className="text-gray-600">Aqui está seu resumo de performance e insights</p>
+        </div>
+
+        {/* Stats Cards */}
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+          {stats.map((stat, index) => (
+            <Card key={index} className="bg-white/80 backdrop-blur-sm border border-white/20">
+              <CardContent className="p-6">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <p className="text-sm font-medium text-gray-600">{stat.title}</p>
+                    <p className="text-2xl font-bold text-gray-900">{stat.value}</p>
+                    <p className="text-xs text-green-600 font-medium">{stat.change}</p>
+                  </div>
+                  <div className={`p-3 rounded-lg bg-gray-100`}>
+                    <stat.icon className={`w-6 h-6 ${stat.color}`} />
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+          ))}
+        </div>
+
+        {/* Main Tabs */}
+        <Tabs defaultValue="content" className="space-y-6">
+          <TabsList className="grid w-full grid-cols-4">
+            <TabsTrigger value="content">Criar Conteúdo</TabsTrigger>
+            <TabsTrigger value="gallery">Galeria</TabsTrigger>
+            <TabsTrigger value="analytics">Análise</TabsTrigger>
+            <TabsTrigger value="schedule">Agendamentos</TabsTrigger>
+          </TabsList>
+
+          {/* Create Content Tab */}
+          <TabsContent value="content" className="space-y-6">
+            <Card className="bg-white/80 backdrop-blur-sm border border-white/20">
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2">
+                  <Sparkles className="w-5 h-5 text-purple-600" />
+                  Criar Novo Conteúdo
+                </CardTitle>
+                <CardDescription>
+                  Use a IA para gerar posts incríveis para suas redes sociais
+                </CardDescription>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                  <Button 
+                    className="h-32 flex flex-col gap-2 bg-gradient-to-r from-purple-100 to-pink-100 hover:from-purple-200 hover:to-pink-200"
+                    onClick={() => navigate("/studio")}
+                  >
+                    <Image className="w-8 h-8 text-purple-600" />
+                    <span className="font-medium">Gerar Imagem</span>
+                    <span className="text-xs text-gray-600">Crie imagens com IA</span>
+                  </Button>
+                  <Button 
+                    className="h-32 flex flex-col gap-2 bg-gradient-to-r from-blue-100 to-cyan-100 hover:from-blue-200 hover:to-cyan-200"
+                    onClick={() => navigate("/studio")}
+                  >
+                    <FileText className="w-8 h-8 text-blue-600" />
+                    <span className="font-medium">Gerar Texto</span>
+                    <span className="text-xs text-gray-600">Crie textos com IA</span>
+                  </Button>
+                  <Button 
+                    className="h-32 flex flex-col gap-2 bg-gradient-to-r from-green-100 to-emerald-100 hover:from-green-200 hover:to-emerald-200"
+                    onClick={() => navigate("/studio")}
+                  >
+                    <Video className="w-8 h-8 text-green-600" />
+                    <span className="font-medium">Gerar Vídeo</span>
+                    <span className="text-xs text-gray-600">Crie vídeos com IA</span>
+                  </Button>
+                </div>
+              </CardContent>
+            </Card>
+          </TabsContent>
+
+          {/* Gallery Tab */}
+          <TabsContent value="gallery" className="space-y-6">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+              {recentPosts.map((post) => (
+                <Card key={post.id} className="bg-white/80 backdrop-blur-sm border border-white/20 overflow-hidden">
+                  <div className="relative h-48 bg-gradient-to-br from-purple-100 to-pink-100 flex items-center justify-center">
+                    {post.type === "image" && (
+                      <Image className="w-16 h-16 text-purple-600" />
+                    )}
+                    {post.type === "text" && (
+                      <FileText className="w-16 h-16 text-blue-600" />
+                    )}
+                    {post.type === "video" && (
+                      <Video className="w-16 h-16 text-green-600" />
+                    )}
+                    <Badge className="absolute top-2 right-2">
+                      {post.type === "image" ? "Imagem" : post.type === "text" ? "Texto" : "Vídeo"}
+                    </Badge>
+                  </div>
+                  <CardContent className="p-4">
+                    <h3 className="font-semibold text-gray-900 mb-1">{post.title}</h3>
+                    <p className="text-sm text-gray-600 mb-3">{post.content}</p>
+                    <div className="flex items-center justify-between text-xs text-gray-500 mb-3">
+                      <span>{post.timestamp}</span>
+                      <div className="flex gap-3">
+                        <span className="flex items-center gap-1">
+                          <Heart className="w-3 h-3" />
+                          {post.likes}
+                        </span>
+                        <span className="flex items-center gap-1">
+                          <MessageCircle className="w-3 h-3" />
+                          {post.comments}
+                        </span>
+                        <span className="flex items-center gap-1">
+                          <Eye className="w-3 h-3" />
+                          {post.reach}
+                        </span>
+                      </div>
+                    </div>
+                    <div className="flex gap-2">
+                      <Button size="sm" variant="outline" className="flex-1">
+                        <Download className="w-4 h-4 mr-1" />
+                        Baixar
+                      </Button>
+                      <Button size="sm" variant="outline" className="flex-1">
+                        <Share2 className="w-4 h-4 mr-1" />
+                        Compartilhar
+                      </Button>
+                    </div>
+                  </CardContent>
+                </Card>
+              ))}
+            </div>
+          </TabsContent>
+
+          {/* Analytics Tab */}
+          <TabsContent value="analytics" className="space-y-6">
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+              <Card className="bg-white/80 backdrop-blur-sm border border-white/20">
+                <CardHeader>
+                  <CardTitle className="flex items-center gap-2">
+                    <BarChart3 className="w-5 h-5 text-purple-600" />
+                    Insights
+                  </CardTitle>
+                  <CardDescription>
+                    Melhores horários e dias para postar
+                  </CardDescription>
+                </CardHeader>
+                <CardContent className="space-y-4">
+                  <div className="flex items-center justify-between">
+                    <span>Melhor horário</span>
+                    <Badge className="bg-green-100 text-green-800">14:00 - 16:00</Badge>
+                  </div>
+                  <div className="flex items-center justify-between">
+                    <span>Melhor dia</span>
+                    <Badge className="bg-blue-100 text-blue-800">Quarta-feira</Badge>
+                  </div>
+                  <div className="mt-4">
+                    <h4 className="font-medium mb-2">Recomendações</h4>
+                    <ul className="text-sm text-gray-600 space-y-1">
+                      <li>• Publique entre 14h e 16h para melhor engajamento</li>
+                      <li>• Quarta-feiras são os dias com mais interações</li>
+                      <li>• Use hashtags relevantes para aumentar alcance</li>
+                    </ul>
+                  </div>
+                </CardContent>
+              </Card>
+
+              <Card className="bg-white/80 backdrop-blur-sm border border-white/20">
+                <CardHeader>
+                  <CardTitle>Posts Mais Populares</CardTitle>
+                  <CardDescription>
+                    Seus posts com melhor performance
+                  </CardDescription>
+                </CardHeader>
+                <CardContent className="space-y-4">
+                  {recentPosts.slice(0, 3).map((post, index) => (
+                    <div key={post.id} className="flex items-start justify-between p-3 border rounded-lg">
+                      <div className="flex-1">
+                        <div className="flex items-center gap-2 mb-1">
+                          <Badge variant="outline">#{index + 1}</Badge>
+                          <span className="text-sm font-medium">{post.title}</span>
+                        </div>
+                        <div className="flex items-center gap-4 text-xs text-gray-500">
+                          <span className="flex items-center gap-1">
+                            <Heart className="w-3 h-3" />
+                            {post.likes}
+                          </span>
+                          <span className="flex items-center gap-1">
+                            <MessageCircle className="w-3 h-3" />
+                            {post.comments}
+                          </span>
+                          <span className="flex items-center gap-1">
+                            <Eye className="w-3 h-3" />
+                            {post.reach}
+                          </span>
+                        </div>
+                      </div>
+                      <Button variant="ghost" size="sm">
+                        <Share2 className="w-4 h-4" />
+                      </Button>
+                    </div>
+                  ))}
+                </CardContent>
+              </Card>
+            </div>
+          </TabsContent>
+
+          {/* Schedule Tab */}
+          <TabsContent value="schedule" className="space-y-6">
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+              <Card className="bg-white/80 backdrop-blur-sm border border-white/20">
+                <CardHeader>
+                  <CardTitle className="flex items-center gap-2">
+                    <Plus className="w-5 h-5 text-purple-600" />
+                    Novo Agendamento
+                  </CardTitle>
+                  <CardDescription>
+                    Agende seu post para ser publicado automaticamente
+                  </CardDescription>
+                </CardHeader>
+                <CardContent className="space-y-4">
+                  <div className="grid grid-cols-2 gap-4">
+                    <div>
+                      <label className="text-sm font-medium text-gray-700">Data</label>
+                      <input 
+                        type="date" 
+                        className="w-full p-2 border rounded-md mt-1"
+                        defaultValue="2024-12-25"
+                      />
+                    </div>
+                    <div>
+                      <label className="text-sm font-medium text-gray-700">Hora</label>
+                      <input 
+                        type="time" 
+                        className="w-full p-2 border rounded-md mt-1"
+                        defaultValue="09:00"
+                      />
+                    </div>
+                  </div>
+                  <div>
+                    <label className="text-sm font-medium text-gray-700">Plataforma</label>
+                    <select className="w-full p-2 border rounded-md mt-1">
+                      <option>Instagram</option>
+                      <option>Facebook</option>
+                      <option>Twitter</option>
+                    </select>
+                  </div>
+                  <Button className="w-full bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700">
+                    Agendar Post
+                  </Button>
+                </CardContent>
+              </Card>
+
+              <Card className="bg-white/80 backdrop-blur-sm border border-white/20">
+                <CardHeader>
+                  <CardTitle className="flex items-center gap-2">
+                    <Calendar className="w-5 h-5 text-purple-600" />
+                    Posts Agendados
+                  </CardTitle>
+                  <CardDescription>
+                    {scheduledPosts.length} post{scheduledPosts.length !== 1 ? 's' : ''} agendado{scheduledPosts.length !== 1 ? 's' : ''}
+                  </CardDescription>
+                </CardHeader>
+                <CardContent className="space-y-4">
+                  {scheduledPosts.map((post) => (
+                    <div key={post.id} className="border rounded-lg p-4 space-y-2">
+                      <div>
+                        <h4 className="font-medium">{post.title}</h4>
+                        <p className="text-sm text-gray-600">{post.content}</p>
+                      </div>
+                      <div className="flex items-center gap-4 text-sm text-gray-500">
+                        <span className="flex items-center gap-1">
+                          <Calendar className="w-4 h-4" />
+                          {post.date}
+                        </span>
+                        <span className="flex items-center gap-1">
+                          <Clock className="w-4 h-4" />
+                          {post.time}
+                        </span>
+                        <Badge variant="outline">{post.platform}</Badge>
+                      </div>
+                    </div>
+                  ))}
+                </CardContent>
+              </Card>
+            </div>
+          </TabsContent>
+        </Tabs>
+      </main>
     </div>
   );
 };
