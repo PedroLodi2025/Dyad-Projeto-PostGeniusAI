@@ -276,39 +276,43 @@ export const Dashboard = () => {
 
       {/* Content Type Selection Modal */}
       {showContentModal && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-          <div className="bg-white rounded-lg p-8 max-w-md w-full mx-4">
-            <h3 className="text-xl font-bold text-gray-900 mb-6 text-center">
+        <div className="fixed inset-0 bg-black bg-opacity-90 flex items-center justify-center z-50">
+          <div className="bg-black rounded-lg p-8 max-w-md w-full mx-4 border border-gray-800">
+            <h3 className="text-2xl font-bold text-white mb-8 text-center">
               Qual tipo de conteúdo você quer criar?
             </h3>
-            <div className="grid grid-cols-1 gap-4">
+            <div className="grid grid-cols-1 gap-6">
               <Button 
-                className="h-20 flex flex-col items-center justify-center bg-blue-50 hover:bg-blue-100"
+                className="h-32 flex flex-col items-center justify-center bg-gray-900 hover:bg-gray-800 border border-gray-700"
                 onClick={() => handleContentSelect("single")}
               >
-                <Image className="w-8 h-8 text-blue-600 mb-2" />
-                <span className="font-medium">Post Único</span>
-                <span className="text-xs text-gray-600">1 imagem</span>
+                <Image className="w-16 h-16 text-blue-400 mb-4" />
+                <span className="text-xl font-medium text-white">Post Único</span>
+                <span className="text-sm text-gray-400">1 imagem</span>
               </Button>
               <Button 
-                className="h-20 flex flex-col items-center justify-center bg-green-50 hover:bg-green-100"
+                className="h-32 flex flex-col items-center justify-center bg-gray-900 hover:bg-gray-800 border border-gray-700"
                 onClick={() => handleContentSelect("carousel")}
               >
-                <Image className="w-8 h-8 text-green-600 mb-2" />
-                <span className="font-medium">Carrossel</span>
-                <span className="text-xs text-gray-600">2-5 imagens</span>
+                <Image className="w-16 h-16 text-green-400 mb-4" />
+                <span className="text-xl font-medium text-white">Carrossel</span>
+                <span className="text-sm text-gray-400">2-5 imagens</span>
               </Button>
               <Button 
-                className="h-20 flex flex-col items-center justify-center bg-purple-50 hover:bg-purple-100"
+                className="h-32 flex flex-col items-center justify-center bg-gray-900 hover:bg-gray-800 border border-gray-700"
                 onClick={() => handleContentSelect("story")}
               >
-                <Video className="w-8 h-8 text-purple-600 mb-2" />
-                <span className="font-medium">Story</span>
-                <span className="text-xs text-gray-600">3-5 imagens</span>
+                <Video className="w-16 h-16 text-purple-400 mb-4" />
+                <span className="text-xl font-medium text-white">Story</span>
+                <span className="text-sm text-gray-400">3-5 imagens</span>
               </Button>
             </div>
-            <div className="mt-6 flex justify-center">
-              <Button variant="outline" onClick={() => setShowContentModal(false)}>
+            <div className="mt-8 flex justify-center">
+              <Button 
+                variant="outline" 
+                className="border-gray-600 text-white hover:bg-gray-800"
+                onClick={() => setShowContentModal(false)}
+              >
                 Cancelar
               </Button>
             </div>
