@@ -33,7 +33,7 @@ export const Login = () => {
     console.log("Form submitted with:", { email, password, isLogin });
 
     try {
-      // Dynamically import to avoid circular dependency
+      // Importar o cliente Supabase
       const { createClient } = await import("@/utils/supabase/client");
       const supabase = createClient();
 
@@ -69,7 +69,9 @@ export const Login = () => {
           email,
           password,
           options: { 
-            emailRedirectTo: window.location.origin 
+            data: {
+              // Adicionar dados adicionais se necessário
+            }
           }
         });
 
@@ -84,14 +86,25 @@ export const Login = () => {
           });
         } else {
           console.log("Registration successful:", data);
-          toast({ 
-            title: "Cadastro realizado com sucesso!", 
-            description: "Verifique seu email para confirmar a conta",
-            variant: "default"
-          });
-          setIsLogin(true); // Switch to login view after successful registration
-          setEmail("");
-          setPassword("");
+          if (data.user && !data.session) {
+            // Conta criada, mas precisa de verificação de email
+            toast({ 
+              title: "Cadastro realizado com sucesso!", 
+              description: "Verifique seu email para confirmar a conta",
+              variant: "default"
+            });
+            setIsLogin(true); // Switch to login view after successful registration
+            setEmail("");
+            setPassword("");
+          } else if (data.session) {
+            // Login automático após cadastro
+            toast({ 
+              title: "Cadastro realizado com sucesso!", 
+              description: "Sua conta foi criada e você está logado",
+              variant: "default"
+            });
+            navigate("/");
+          }
         }
       }
     } catch (error) {
@@ -139,7 +152,7 @@ export const Login = () => {
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="password" className="text-gray-700">Senha</Label>
+              <Label htmlFor="password" className="text-label" className="text-gray-700">Senha</Label>
               <Input
                 id="password"
                 type="password"
