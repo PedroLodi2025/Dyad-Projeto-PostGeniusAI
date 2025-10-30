@@ -68,11 +68,6 @@ export const Login = () => {
         const { data, error } = await supabase.auth.signUp({
           email,
           password,
-          options: { 
-            data: {
-              // Adicionar dados adicionais se necessário
-            }
-          }
         });
 
         console.log("Registration response:", { data, error });
@@ -152,7 +147,7 @@ export const Login = () => {
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="password" className="text-label" className="text-gray-700">Senha</Label>
+              <Label htmlFor="password" className="text-gray-700">Senha</Label>
               <Input
                 id="password"
                 type="password"
