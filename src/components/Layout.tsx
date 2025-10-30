@@ -1,17 +1,11 @@
 "use client";
 
 import { Outlet } from "react-router-dom";
-import { MadeWithDyad } from "@/components/made-with-dyad";
 
 const Layout = () => (
-  <>
-    <div className="min-h-screen">
-      <main className="flex-1">
-        <Outlet />
-      </main>
-    </div>
-    <MadeWithDyad />
-  </>
+  <div className="min-h-screen">
+    <Outlet />
+  </div>
 );
 
 export default Layout;
