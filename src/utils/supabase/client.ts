@@ -14,7 +14,13 @@ let supabaseInstance: any = null;
 
 export const createClient = () => {
   if (!supabaseInstance) {
-    supabaseInstance = supabaseCreateClient(supabaseUrl, supabaseAnonKey);
+    supabaseInstance = supabaseCreateClient(supabaseUrl, supabaseAnonKey, {
+      auth: {
+        persistSession: true,
+        autoRefreshToken: true,
+        detectSessionInUrl: true,
+      }
+    });
   }
   return supabaseInstance;
 };
