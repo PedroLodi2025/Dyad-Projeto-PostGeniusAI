@@ -28,7 +28,7 @@ export const Login = () => {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-[url('https://i.imgur.com/XqiqpkR.jpeg')] bg-cover bg-center">
+    <div className="min-h-screen flex items-center justify-center bg-[url('https://i.imgur.com/dwnzb9K.jpeg')] bg-cover bg-center">
       <Card className="w-full max-w-md border-4 border-yellow-400 rounded-2xl shadow-2xl bg-white/90 backdrop-blur-sm">
         <CardHeader className="text-center">
           <div className="flex flex-col items-center mb-6">
