@@ -7,24 +7,64 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { useToast } from "@/hooks/use-toast";
+import { createClient } from "@/utils/supabase/client";
 
 export const Login = () => {
   const [email, setEmail] = React.useState("");
   const [password, setPassword] = React.useState("");
   const [loading, setLoading] = React.useState(false);
+  const [isLogin, setIsLogin] = React.useState(true);
   const navigate = useNavigate();
   const { toast } = useToast();
+  const supabase = createClient();
 
-  const handleLogin = async (e: React.FormEvent) => {
+  const handleAuth = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
 
-    // Simulação de login - em um app real, isso seria autenticação real
-    setTimeout(() => {
-      setLoading(false);
-      toast({ title: "Login realizado com sucesso!" });
-      navigate("/");
-    }, 1000);
+    if (isLogin) {
+      // Login
+      const { error } = await supabase.auth.signInWithPassword({
+        email,
+        password,
+      });
+
+      if (error) {
+        toast({ 
+          title: "Erro de autenticação", 
+          description: error.message,
+          variant: "destructive"
+        });
+      } else {
+        toast({ title: "Login realizado com sucesso!" });
+        navigate("/");
+      }
+    } else {
+      // Registration
+      const { error } = await supabase.auth.signUp({
+        email,
+        password,
+        options: { 
+          emailRedirectTo: window.location.origin 
+        }
+      });
+
+      if (error) {
+        toast({ 
+          title: "Erro no cadastro", 
+          description: error.message,
+          variant: "destructive"
+        });
+      } else {
+        toast({ 
+          title: "Cadastro realizado com sucesso!", 
+          description: "Verifique seu email para confirmar a conta",
+          variant: "default"
+        });
+        setIsLogin(true); // Switch to login view after successful registration
+      }
+    }
+    setLoading(false);
   };
 
   return (
@@ -37,12 +77,16 @@ export const Login = () => {
               alt="PostGeniusAI Logo" 
               className="w-48 h-48 mb-4"
             />
-            <CardTitle className="text-2xl font-bold text-gray-900">PostGeniusAI</CardTitle>
+            <CardTitle className="text-2xl font-bold text-gray-900">
+              {isLogin ? "Login" : "Cadastro"}
+            </CardTitle>
           </div>
-          <CardDescription className="text-gray-700">Crie post incríveis com IA</CardDescription>
+          <CardDescription className="text-gray-700">
+            {isLogin ? "Faça login para acessar sua conta" : "Crie sua conta gratuita"}
+          </CardDescription>
         </CardHeader>
         <CardContent>
-          <form onSubmit={handleLogin} className="space-y-4">
+          <form onSubmit={handleAuth} className="space-y-4">
             <div className="space-y-2">
               <Label htmlFor="email" className="text-gray-700">Email</Label>
               <Input
@@ -72,11 +116,39 @@ export const Login = () => {
               className="w-full bg-yellow-400 hover:bg-yellow-500 text-gray-900 font-semibold"
               disabled={loading}
             >
-              {loading ? "Entrando..." : "Entrar"}
+              {loading ? "Processando..." : isLogin ? "Entrar" : "Criar Conta"}
             </Button>
           </form>
           <div className="mt-4 text-center text-sm text-gray-600">
-            Não tem uma conta? <a href="#" className="text-yellow-400 hover:underline">Cadastre-se</a>
+            {isLogin ? (
+              <>
+                Não tem uma conta? 
+                <a 
+                  href="#" 
+                  className="text-yellow-400 hover:underline ml-1" 
+                  onClick={(e) => {
+                    e.preventDefault();
+                    setIsLogin(false);
+                  }}
+                >
+                  Cadastre-se
+                </a>
+              </>
+            ) : (
+              <>
+                Já tem uma conta? 
+                <a 
+                  href="#" 
+                  className="text-yellow-400 hover:underline ml-1" 
+                  onClick={(e) => {
+                    e.preventDefault();
+                    setIsLogin(true);
+                  }}
+                >
+                  Entre
+                </a>
+              </>
+            )}
           </div>
         </CardContent>
       </Card>
