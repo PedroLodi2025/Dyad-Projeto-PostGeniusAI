@@ -28,16 +28,16 @@ export const Login = () => {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-purple-600 to-pink-600">
-      <Card className="w-full max-w-md">
+    <div className="min-h-screen flex items-center justify-center bg-black">
+      <Card className="w-full max-w-md border-2 border-yellow-400 rounded-2xl shadow-2xl">
         <CardHeader className="text-center">
-          <CardTitle className="text-2xl font-bold">Instagram Post Generator</CardTitle>
-          <CardDescription>Crie post incríveis com IA</CardDescription>
+          <CardTitle className="text-2xl font-bold text-gray-900">Instagram Post Generator</CardTitle>
+          <CardDescription className="text-gray-700">Crie post incríveis com IA</CardDescription>
         </CardHeader>
         <CardContent>
           <form onSubmit={handleLogin} className="space-y-4">
             <div className="space-y-2">
-              <Label htmlFor="email">Email</Label>
+              <Label htmlFor="email" className="text-gray-700">Email</Label>
               <Input
                 id="email"
                 type="email"
@@ -45,10 +45,11 @@ export const Login = () => {
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 required
+                className="bg-white border-gray-300 focus:border-yellow-400 focus:ring-yellow-400"
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="password">Senha</Label>
+              <Label htmlFor="password" className="text-gray-700">Senha</Label>
               <Input
                 id="password"
                 type="password"
@@ -56,14 +57,19 @@ export const Login = () => {
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 required
+                className="bg-white border-gray-300 focus:border-yellow-400 focus:ring-yellow-400"
               />
             </div>
-            <Button type="submit" className="w-full" disabled={loading}>
+            <Button 
+              type="submit" 
+              className="w-full bg-yellow-400 hover:bg-yellow-500 text-gray-900 font-semibold"
+              disabled={loading}
+            >
               {loading ? "Entrando..." : "Entrar"}
             </Button>
           </form>
           <div className="mt-4 text-center text-sm text-gray-600">
-            Não tem uma conta? <a href="#" className="text-purple-600 hover:underline">Cadastre-se</a>
+            Não tem uma conta? <a href="#" className="text-yellow-400 hover:underline">Cadastre-se</a>
           </div>
         </CardContent>
       </Card>
