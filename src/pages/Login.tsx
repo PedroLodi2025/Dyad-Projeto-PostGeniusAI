@@ -28,8 +28,8 @@ export const Login = () => {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-black">
-      <Card className="w-full max-w-md border-4 border-yellow-400 rounded-2xl shadow-2xl">
+    <div className="min-h-screen flex items-center justify-center bg-[url('https://i.imgur.com/XqiqpkR.jpeg')] bg-cover bg-center">
+      <Card className="w-full max-w-md border-4 border-yellow-400 rounded-2xl shadow-2xl bg-white/90 backdrop-blur-sm">
         <CardHeader className="text-center">
           <div className="flex flex-col items-center mb-6">
             <img 
@@ -52,7 +52,7 @@ export const Login = () => {
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 required
-                className="bg-white border-gray-300 focus:border-yellow-400 focus:ring-yellow-400"
+                className="bg-white/80 border-gray-300 focus:border-yellow-400 focus:ring-yellow-400"
               />
             </div>
             <div className="space-y-2">
@@ -64,7 +64,7 @@ export const Login = () => {
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 required
-                className="bg-white border-gray-300 focus:border-yellow-400 focus:ring-yellow-400"
+                className="bg-white/80 border-gray-300 focus:border-yellow-400 focus:ring-yellow-400"
               />
             </div>
             <Button 
