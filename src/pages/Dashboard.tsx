@@ -30,6 +30,7 @@ import {
 
 export const Dashboard = () => {
   const navigate = useNavigate();
+  const [showContentModal, setShowContentModal] = React.useState(false);
 
   const stats = [
     { title: "Total de Posts", value: "156", icon: Image, color: "text-blue-600" },
@@ -90,6 +91,16 @@ export const Dashboard = () => {
       timestamp: "1 semana atrás"
     }
   ];
+
+  const handleCreatePost = () => {
+    setShowContentModal(true);
+  };
+
+  const handleContentSelect = (type: "single" | "carousel" | "story") => {
+    setShowContentModal(false);
+    // Aqui você redirecionaria para o fluxo de criação do post
+    console.log(`Criando post do tipo: ${type}`);
+  };
 
   return (
     <div className="flex h-screen bg-gray-50">
@@ -159,7 +170,10 @@ export const Dashboard = () => {
             <Button className="bg-yellow-500 hover:bg-yellow-600 text-black font-semibold">
               Conectar Instagram
             </Button>
-            <Button className="bg-purple-600 hover:bg-purple-700 text-white font-semibold">
+            <Button 
+              className="bg-purple-600 hover:bg-purple-700 text-white font-semibold"
+              onClick={handleCreatePost}
+            >
               Criar Novo Post
             </Button>
             <div className="w-10 h-10 bg-gray-300 rounded-full flex items-center justify-center">
@@ -170,37 +184,6 @@ export const Dashboard = () => {
 
         {/* Content Area */}
         <div className="flex-1 p-8 overflow-y-auto">
-          {/* Modal - Content Type Selection */}
-          <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-            <div className="bg-white rounded-lg p-8 max-w-md w-full mx-4">
-              <h3 className="text-xl font-bold text-gray-900 mb-6 text-center">
-                Qual tipo de conteúdo você quer criar?
-              </h3>
-              <div className="grid grid-cols-1 gap-4">
-                <Button className="h-20 flex flex-col items-center justify-center bg-blue-50 hover:bg-blue-100">
-                  <Image className="w-8 h-8 text-blue-600 mb-2" />
-                  <span className="font-medium">Post Único</span>
-                  <span className="text-xs text-gray-600">1 imagem</span>
-                </Button>
-                <Button className="h-20 flex flex-col items-center justify-center bg-green-50 hover:bg-green-100">
-                  <Image className="w-8 h-8 text-green-600 mb-2" />
-                  <span className="font-medium">Carrossel</span>
-                  <span className="text-xs text-gray-600">2-5 imagens</span>
-                </Button>
-                <Button className="h-20 flex flex-col items-center justify-center bg-purple-50 hover:bg-purple-100">
-                  <Video className="w-8 h-8 text-purple-600 mb-2" />
-                  <span className="font-medium">Story</span>
-                  <span className="text-xs text-gray-600">3-5 imagens</span>
-                </Button>
-              </div>
-              <div className="mt-6 flex justify-center">
-                <Button variant="outline" onClick={() => navigate("/")}>
-                  Cancelar
-                </Button>
-              </div>
-            </div>
-          </div>
-
           {/* Stats Section */}
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
             {stats.map((stat, index) => (
@@ -288,6 +271,48 @@ export const Dashboard = () => {
           </div>
         </div>
       </main>
+
+      {/* Content Type Selection Modal */}
+      {showContentModal && (
+        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+          <div className="bg-white rounded-lg p-8 max-w-md w-full mx-4">
+            <h3 className="text-xl font-bold text-gray-900 mb-6 text-center">
+              Qual tipo de conteúdo você quer criar?
+            </h3>
+            <div className="grid grid-cols-1 gap-4">
+              <Button 
+                className="h-20 flex flex-col items-center justify-center bg-blue-50 hover:bg-blue-100"
+                onClick={() => handleContentSelect("single")}
+              >
+                <Image className="w-8 h-8 text-blue-600 mb-2" />
+                <span className="font-medium">Post Único</span>
+                <span className="text-xs text-gray-600">1 imagem</span>
+              </Button>
+              <Button 
+                className="h-20 flex flex-col items-center justify-center bg-green-50 hover:bg-green-100"
+                onClick={() => handleContentSelect("carousel")}
+              >
+                <Image className="w-8 h-8 text-green-600 mb-2" />
+                <span className="font-medium">Carrossel</span>
+                <span className="text-xs text-gray-600">2-5 imagens</span>
+              </Button>
+              <Button 
+                className="h-20 flex flex-col items-center justify-center bg-purple-50 hover:bg-purple-100"
+                onClick={() => handleContentSelect("story")}
+              >
+                <Video className="w-8 h-8 text-purple-600 mb-2" />
+                <span className="font-medium">Story</span>
+                <span className="text-xs text-gray-600">3-5 imagens</span>
+              </Button>
+            </div>
+            <div className="mt-6 flex justify-center">
+              <Button variant="outline" onClick={() => setShowContentModal(false)}>
+                Cancelar
+              </Button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };
