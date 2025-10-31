@@ -1,10 +1,8 @@
-import { BrowserRouter, Routes, Route, useLocation, useNavigate } from "react-router-dom";
+import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { SessionContextProvider } from "@supabase/auth-helpers-react";
 import { createClient } from "@/utils/supabase/client";
 import Login from "./pages/Login";
 import Dashboard from "./pages/Dashboard";
-import CreatePost from "./pages/CreatePost";
-import Studio from "./pages/Studio";
 import Profile from "./pages/Profile";
 import Settings from "./pages/Settings";
 import Templates from "./pages/Templates";
@@ -21,13 +19,11 @@ const App = () => (
     <BrowserRouter>
       <Routes>
         <Route path="/login" element={<Login />} />
-        <Route path="/studio" element={<Studio />} />
         <Route path="/profile" element={<Profile />} />
         <Route path="/settings" element={<Settings />} />
         <Route path="/templates" element={<Templates />} />
         <Route path="/schedule" element={<Schedule />} />
         <Route path="/analytics" element={<Analytics />} />
-        <Route path="/create-post" element={<CreatePostWrapper />} />
         <Route path="/instagram-connection" element={<InstagramConnection />} />
         <Route path="/instagram-config" element={<InstagramConfig />} />
         <Route path="/" element={<Dashboard />} />
@@ -36,15 +32,5 @@ const App = () => (
     </BrowserRouter>
   </SessionContextProvider>
 );
-
-// Wrapper component to handle URL parameters
-const CreatePostWrapper = () => {
-  const location = useLocation();
-  const navigate = useNavigate();
-  const searchParams = new URLSearchParams(location.search);
-  const contentType = searchParams.get('type') as "single" | "carousel" | "story" || "single";
-
-  return <CreatePost contentType={contentType} />;
-};
 
 export default App;
