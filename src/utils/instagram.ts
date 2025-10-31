@@ -4,8 +4,8 @@ export const INSTAGRAM_CONFIG = {
   appSecret: "aa25d0af83007d89c332ff34600e00d5",
   // This is the Instagram Business Account ID
   instagramId: "17841234567890123", 
-  // This is the long-lived User Access Token with necessary permissions
-  accessToken: "EAAWMogexp98BPZCzvqBGbjYmKcImKEtpr3sWcHl36JS3XKutnXNT4ipqE0jxZBZC5zGRm7g1NFRYHifu83uuJJG5EaqtSpk12arXSB5ZBg2Tm8q8xEKdQHMkIbFlUugKXXBFuxfY6GjftyyXdut8lOQ943CbcLzXbgCEWLKELoKYwRlZBWFNdI31mtlZBu7xcO494ZBb5lNMHWO"
+  // This is the long-lived Page Access Token with necessary permissions
+  accessToken: "EAAWMogexp98BP6YhawzulJa42VnxyWWHbUVUaGgvscgmsJEIUx9kCqIIUctswwMjsNuE3E2JJPFBeBqZC1tPEZCQEntMRUGNsjVxuSMzIGUjaLYYzid5UdvzULFZAy6qNMSA0EZA7zDGia32o42KoOKshpCoY1dFSolRedBP6ZAxH6ohZCcqlhcfE4URrKzzzXC1uiFzCBUxiVSJdb9ZANv"
 };
 
 // Instagram Graph API endpoints
