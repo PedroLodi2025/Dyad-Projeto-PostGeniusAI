@@ -26,7 +26,9 @@ import {
   Loader2,
   Calendar,
   LayoutTemplate,
-  Film
+  Film,
+  Heart,
+  MessageCircle
 } from "lucide-react";
 import { generateImage, generateText, generateCarouselImages, PollinationsImageOptions, PollinationsTextOptions } from "@/utils/pollinations";
 
