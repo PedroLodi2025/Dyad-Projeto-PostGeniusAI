@@ -28,7 +28,10 @@ import {
   LayoutTemplate,
   Film,
   Heart,
-  MessageCircle
+  MessageCircle,
+  Save,
+  Clock,
+  RefreshCw
 } from "lucide-react";
 import { generateImage, generateText, generateCarouselImages, PollinationsImageOptions, PollinationsTextOptions } from "@/utils/pollinations";
 
@@ -39,6 +42,7 @@ interface GeneratedContent {
   description: string;
   images: string[];
   text: string;
+  hashtags: string;
   timestamp: string;
   stats: {
     likes: number;
@@ -50,24 +54,76 @@ interface GeneratedContent {
 export const Studio = () => {
   const navigate = useNavigate();
   const [prompt, setPrompt] = React.useState("");
+  const [tone, setTone] = React.useState("Profissional");
+  const [audience, setAudience] = React.useState("Geral");
+  const [visualStyle, setVisualStyle] = React.useState("Fotografia realista");
   const [loading, setLoading] = React.useState(false);
   const [generatedContent, setGeneratedContent] = React.useState<GeneratedContent | null>(null);
   const [carouselImages, setCarouselImages] = React.useState<string[]>([]);
   const [activeTab, setActiveTab] = React.useState("single");
 
-  const generateContent = async (type: "single" | "carousel" | "story") => {
+  const toneOptions = ["Profissional", "Casual", "Educativo", "Inspirador"];
+  const audienceOptions = ["Geral", "Empreendedores", "Saúde", "Educação", "Lifestyle", "Tecnologia"];
+  const visualStyleOptions = ["Fotografia realista", "Flat design", "Ilustração", "Minimalista", "Colorido"];
+
+  const buildPrompt = () => {
+    let fullPrompt = prompt;
+    
+    // Adicionar tom da mensagem
+    if (tone === "Profissional") {
+      fullPrompt += ", estilo profissional e corporativo";
+    } else if (tone === "Casual") {
+      fullPrompt += ", estilo casual e descontraído";
+    } else if (tone === "Educativo") {
+      fullPrompt += ", estilo educativo e informativo";
+    } else if (tone === "Inspirador") {
+      fullPrompt += ", estilo inspirador e motivacional";
+    }
+    
+    // Adicionar tipo de público
+    if (audience === "Empreendedores") {
+      fullPrompt += ", focado em negócios e empreendedorismo";
+    } else if (audience === "Saúde") {
+      fullPrompt += ", focado em saúde e bem-estar";
+    } else if (audience === "Educação") {
+      fullPrompt += ", focado em educação e aprendizado";
+    } else if (audience === "Lifestyle") {
+      fullPrompt += ", focado em estilo de vida e qualidade de vida";
+    } else if (audience === "Tecnologia") {
+      fullPrompt += ", focado em tecnologia e inovação";
+    }
+    
+    // Adicionar estilo visual
+    if (visualStyle === "Fotografia realista") {
+      fullPrompt += ", fotografia realista de alta qualidade";
+    } else if (visualStyle === "Flat design") {
+      fullPrompt += ", design flat e moderno";
+    } else if (visualStyle === "Ilustração") {
+      fullPrompt += ", ilustração criativa e artística";
+    } else if (visualStyle === "Minimalista") {
+      fullPrompt += ", design minimalista e limpo";
+    } else if (visualStyle === "Colorido") {
+      fullPrompt += ", cores vibrantes e atraentes";
+    }
+    
+    return fullPrompt;
+  };
+
+  const generateContent = async () => {
     if (!prompt.trim()) return;
     
     setLoading(true);
     
     try {
+      const fullPrompt = buildPrompt();
       let images: string[] = [];
       let text = "";
+      let hashtags = "";
       
-      if (type === "single") {
+      if (activeTab === "single") {
         // Gerar imagem única
         const imageOptions: PollinationsImageOptions = {
-          prompt,
+          prompt: fullPrompt,
           width: 1080,
           height: 1080,
           model: "flux"
@@ -77,16 +133,24 @@ export const Studio = () => {
         
         // Gerar texto descritivo
         const textOptions: PollinationsTextOptions = {
-          prompt: `Crie uma legenda curta e engajadora para esta imagem: "${prompt}"`,
+          prompt: `Crie uma legenda curta e engajadora no tom ${tone.toLowerCase()} para o público ${audience.toLowerCase()} sobre: "${fullPrompt}"`,
           max_tokens: 150,
           temperature: 0.8
         };
         text = await generateText(textOptions);
         
-      } else if (type === "carousel") {
+        // Gerar hashtags
+        const hashtagOptions: PollinationsTextOptions = {
+          prompt: `Gere hashtags relevantes para o conteúdo sobre: "${fullPrompt}"`,
+          max_tokens: 100,
+          temperature: 0.7
+        };
+        hashtags = await generateText(hashtagOptions);
+        
+      } else if (activeTab === "carousel") {
         // Gerar múltiplas imagens para carrossel
         const imageOptions: PollinationsImageOptions = {
-          prompt,
+          prompt: fullPrompt,
           width: 1080,
           height: 1080,
           model: "flux"
@@ -95,16 +159,24 @@ export const Studio = () => {
         
         // Gerar texto para o carrossel
         const textOptions: PollinationsTextOptions = {
-          prompt: `Crie uma legenda curta e engajadora para este carrossel: "${prompt}"`,
+          prompt: `Crie uma legenda curta e engajadora no tom ${tone.toLowerCase()} para o público ${audience.toLowerCase()} para este carrossel sobre: "${fullPrompt}"`,
           max_tokens: 200,
           temperature: 0.8
         };
         text = await generateText(textOptions);
         
-      } else if (type === "story") {
+        // Gerar hashtags
+        const hashtagOptions: PollinationsTextOptions = {
+          prompt: `Gere hashtags relevantes para o conteúdo sobre: "${fullPrompt}"`,
+          max_tokens: 100,
+          temperature: 0.7
+        };
+        hashtags = await generateText(hashtagOptions);
+        
+      } else if (activeTab === "story") {
         // Gerar imagens para story
         const imageOptions: PollinationsImageOptions = {
-          prompt,
+          prompt: fullPrompt,
           width: 1080,
           height: 1920,
           model: "flux"
@@ -113,20 +185,29 @@ export const Studio = () => {
         
         // Gerar texto para story
         const textOptions: PollinationsTextOptions = {
-          prompt: `Crie uma legenda curta e divertida para esta story: "${prompt}"`,
+          prompt: `Crie uma legenda curta e divertida no tom ${tone.toLowerCase()} para o público ${audience.toLowerCase()} para esta story sobre: "${fullPrompt}"`,
           max_tokens: 100,
           temperature: 0.9
         };
         text = await generateText(textOptions);
+        
+        // Gerar hashtags
+        const hashtagOptions: PollinationsTextOptions = {
+          prompt: `Gere hashtags relevantes para o conteúdo sobre: "${fullPrompt}"`,
+          max_tokens: 100,
+          temperature: 0.7
+        };
+        hashtags = await generateText(hashtagOptions);
       }
       
       const newContent: GeneratedContent = {
         id: Date.now(),
-        type,
-        title: `Conteúdo ${type === "single" ? "Único" : type === "carousel" ? "de Carrossel" : "de Story"}`,
+        type: activeTab as "single" | "carousel" | "story",
+        title: `Conteúdo ${activeTab === "single" ? "Único" : activeTab === "carousel" ? "de Carrossel" : "de Story"}`,
         description: prompt,
         images,
         text,
+        hashtags,
         timestamp: new Date().toLocaleString(),
         stats: {
           likes: Math.floor(Math.random() * 1000),
@@ -137,7 +218,6 @@ export const Studio = () => {
       
       setGeneratedContent(newContent);
       setCarouselImages(images);
-      setActiveTab(type);
       
     } catch (error) {
       console.error('Error generating content:', error);
@@ -145,6 +225,43 @@ export const Studio = () => {
     } finally {
       setLoading(false);
     }
+  };
+
+  const handleGenerateAgain = () => {
+    if (prompt.trim()) {
+      generateContent();
+    }
+  };
+
+  const handleSaveDraft = () => {
+    if (!generatedContent) {
+      alert('Por favor, gere conteúdo primeiro antes de salvar.');
+      return;
+    }
+    
+    // Simulação de salvamento de rascunho
+    alert('Rascunho salvo com sucesso!');
+  };
+
+  const handlePublishNow = () => {
+    if (!generatedContent) {
+      alert('Por favor, gere conteúdo primeiro antes de publicar.');
+      return;
+    }
+    
+    // Simulação de publicação
+    alert('Post publicado com sucesso!');
+    navigate("/");
+  };
+
+  const handleSchedulePost = () => {
+    if (!generatedContent) {
+      alert('Por favor, gere conteúdo primeiro antes de agendar.');
+      return;
+    }
+    
+    // Simulação de agendamento
+    alert('Post agendado com sucesso!');
   };
 
   const handleDownload = (index: number = 0) => {
@@ -177,24 +294,6 @@ export const Studio = () => {
     }
   };
 
-  const handlePublish = () => {
-    if (!generatedContent) {
-      alert('Por favor, gere conteúdo primeiro antes de publicar.');
-      return;
-    }
-    
-    // Simulação de publicação
-    alert('Post publicado com sucesso!');
-    navigate("/");
-  };
-
-  const handleCreatePost = (type: "single" | "carousel" | "story") => {
-    setActiveTab(type);
-    if (prompt.trim()) {
-      generateContent(type);
-    }
-  };
-
   return (
     <div className="min-h-screen bg-gradient-to-br from-purple-50 to-pink-50">
       {/* Header */}
@@ -222,9 +321,6 @@ export const Studio = () => {
               <Button variant="outline" size="sm">
                 <Settings className="w-4 h-4 mr-2" />
                 Configurações
-              </Button>
-              <Button onClick={handlePublish} disabled={!generatedContent} className="bg-green-600 hover:bg-green-700 text-white">
-                Publicar Agora
               </Button>
             </div>
           </div>
@@ -272,7 +368,7 @@ export const Studio = () => {
                 </CardHeader>
                 <CardContent className="space-y-4">
                   <div>
-                    <Label htmlFor="prompt">Descrição do Conteúdo</Label>
+                    <Label htmlFor="prompt">Tema do Conteúdo</Label>
                     <Textarea
                       id="prompt"
                       placeholder={activeTab === "single" ? 
@@ -286,109 +382,53 @@ export const Studio = () => {
                       className="min-h-[120px] mt-2"
                     />
                   </div>
-                  
-                  {/* Quick Prompts */}
-                  <div className="grid grid-cols-2 gap-2">
-                    {activeTab === "single" && (
-                      <>
-                        <Button 
-                          variant="outline" 
-                          size="sm" 
-                          onClick={() => setPrompt("Uma foto inspiradora de montanhas ao pôr do sol")}
-                        >
-                          Natureza
-                        </Button>
-                        <Button 
-                          variant="outline" 
-                          size="sm" 
-                          onClick={() => setPrompt("Logo moderno para startup de tecnologia")}
-                        >
-                          Logo
-                        </Button>
-                        <Button 
-                          variant="outline" 
-                          size="sm" 
-                          onClick={() => setPrompt("Retrato profissional em estúdio")}
-                        >
-                          Retrato
-                        </Button>
-                        <Button 
-                          variant="outline" 
-                          size="sm" 
-                          onClick={() => setPrompt("Comida apetitosa e bem apresentada")}
-                        >
-                          Food
-                        </Button>
-                      </>
-                    )}
-                    {activeTab === "carousel" && (
-                      <>
-                        <Button 
-                          variant="outline" 
-                          size="sm" 
-                          onClick={() => setPrompt("Processo de criação de um website")}
-                        >
-                          Tutorial
-                        </Button>
-                        <Button 
-                          variant="outline" 
-                          size="sm" 
-                          onClick={() => setPrompt("Etapas de um projeto de design")}
-                        >
-                          Design
-                        </Button>
-                        <Button 
-                          variant="outline" 
-                          size="sm" 
-                          onClick={() => setPrompt("Dicas de marketing digital")}
-                        >
-                          Marketing
-                        </Button>
-                        <Button 
-                          variant="outline" 
-                          size="sm" 
-                          onClick={() => setPrompt("Passos para iniciar um negócio")}
-                        >
-                          Negócios
-                        </Button>
-                      </>
-                    )}
-                    {activeTab === "story" && (
-                      <>
-                        <Button 
-                          variant="outline" 
-                          size="sm" 
-                          onClick={() => setPrompt("Story motivacional sobre superação")}
-                        >
-                          Motivação
-                        </Button>
-                        <Button 
-                          variant="outline" 
-                          size="sm" 
-                          onClick={() => setPrompt("Story divertida do dia a dia")}
-                        >
-                          Humor
-                        </Button>
-                        <Button 
-                          variant="outline" 
-                          size="sm" 
-                          onClick={() => setPrompt("Story educativa sobre tecnologia")}
-                        >
-                          Educativo
-                        </Button>
-                        <Button 
-                          variant="outline" 
-                          size="sm" 
-                          onClick={() => setPrompt("Story de bastidores do trabalho")}
-                        >
-                          Behind
-                        </Button>
-                      </>
-                    )}
+
+                  <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <div>
+                      <Label htmlFor="tone">Tom da Mensagem</Label>
+                      <select
+                        id="tone"
+                        value={tone}
+                        onChange={(e) => setTone(e.target.value)}
+                        className="w-full p-2 border rounded-md mt-2"
+                      >
+                        {toneOptions.map(option => (
+                          <option key={option} value={option}>{option}</option>
+                        ))}
+                      </select>
+                    </div>
+
+                    <div>
+                      <Label htmlFor="audience">Tipo de Público</Label>
+                      <select
+                        id="audience"
+                        value={audience}
+                        onChange={(e) => setAudience(e.target.value)}
+                        className="w-full p-2 border rounded-md mt-2"
+                      >
+                        {audienceOptions.map(option => (
+                          <option key={option} value={option}>{option}</option>
+                        ))}
+                      </select>
+                    </div>
+
+                    <div>
+                      <Label htmlFor="visualStyle">Estilo Visual</Label>
+                      <select
+                        id="visualStyle"
+                        value={visualStyle}
+                        onChange={(e) => setVisualStyle(e.target.value)}
+                        className="w-full p-2 border rounded-md mt-2"
+                      >
+                        {visualStyleOptions.map(option => (
+                          <option key={option} value={option}>{option}</option>
+                        ))}
+                      </select>
+                    </div>
                   </div>
                   
                   <Button 
-                    onClick={() => generateContent(activeTab as "single" | "carousel" | "story")} 
+                    onClick={generateContent} 
                     disabled={loading || !prompt.trim()}
                     className="w-full bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700"
                   >
@@ -486,6 +526,12 @@ export const Studio = () => {
                         <h4 className="font-medium text-gray-900 mb-2">Legenda Gerada:</h4>
                         <p className="text-sm text-gray-700">{generatedContent.text}</p>
                       </div>
+
+                      {/* Generated Hashtags */}
+                      <div className="bg-gray-50 rounded-lg p-4">
+                        <h4 className="font-medium text-gray-900 mb-2">Hashtags:</h4>
+                        <p className="text-sm text-gray-700">{generatedContent.hashtags}</p>
+                      </div>
                       
                       {/* Stats */}
                       <div className="flex items-center justify-center gap-4 text-sm text-gray-600">
@@ -538,28 +584,44 @@ export const Studio = () => {
               {/* Post Settings */}
               <Card className="bg-white/80 backdrop-blur-sm border border-white/20">
                 <CardHeader>
-                  <CardTitle>Configurações do Post</CardTitle>
+                  <CardTitle>Ações do Post</CardTitle>
                 </CardHeader>
                 <CardContent className="space-y-4">
-                  <div>
-                    <Label htmlFor="caption">Legenda Personalizada</Label>
-                    <Textarea
-                      id="caption"
-                      placeholder="Escreva uma legenda para seu post..."
-                      className="min-h-[80px] mt-2"
-                    />
+                  <div className="grid grid-cols-2 gap-4">
+                    <Button 
+                      variant="outline" 
+                      className="flex items-center gap-2"
+                      onClick={handleSaveDraft}
+                    >
+                      <Save className="w-4 h-4" />
+                      Salvar Rascunho
+                    </Button>
+                    <Button 
+                      variant="outline" 
+                      className="flex items-center gap-2"
+                      onClick={handleSchedulePost}
+                    >
+                      <Clock className="w-4 h-4" />
+                      Agendar Post
+                    </Button>
                   </div>
-                  <div>
-                    <Label htmlFor="hashtags">Hashtags</Label>
-                    <Input
-                      id="hashtags"
-                      placeholder="#marketing #digital #conteúdo"
-                      className="mt-2"
-                    />
-                  </div>
-                  <div className="flex items-center justify-between">
-                    <Label htmlFor="schedule">Agendar Publicação</Label>
-                    <input type="checkbox" id="schedule" className="rounded" />
+                  
+                  <div className="grid grid-cols-2 gap-4">
+                    <Button 
+                      className="bg-green-600 hover:bg-green-700 text-white flex items-center gap-2"
+                      onClick={handlePublishNow}
+                    >
+                      Postar Agora
+                    </Button>
+                    <Button 
+                      variant="outline" 
+                      className="flex items-center gap-2"
+                      onClick={handleGenerateAgain}
+                      disabled={!generatedContent}
+                    >
+                      <RefreshCw className="w-4 h-4" />
+                      Gerar Novamente
+                    </Button>
                   </div>
                 </CardContent>
               </Card>
