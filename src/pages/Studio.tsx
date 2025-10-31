@@ -38,6 +38,7 @@ import {
   XCircle
 } from "lucide-react";
 import { generateImage, generateText, generateCarouselImages, PollinationsImageOptions, PollinationsTextOptions } from "@/utils/pollinations";
+import { postToInstagram } from "@/utils/instagram";
 
 interface GeneratedContent {
   id: number;
@@ -55,17 +56,6 @@ interface GeneratedContent {
   };
 }
 
-interface InstagramAccount {
-  id: string;
-  username: string;
-  profile_picture: string;
-  followers_count: number;
-  following_count: number;
-  media_count: number;
-  is_connected: boolean;
-  last_connected?: string;
-}
-
 export const Studio = () => {
   const navigate = useNavigate();
   const [prompt, setPrompt] = React.useState("");
@@ -80,9 +70,8 @@ export const Studio = () => {
   const [scheduleDate, setScheduleDate] = React.useState("");
   const [scheduleTime, setScheduleTime] = React.useState("");
 
-  // Simulação de verificação de conexão do Instagram
+  // Verifica conexão com Instagram
   const checkInstagramConnection = () => {
-    // Verificar se o usuário tem uma conexão ativa
     const isConnected = localStorage.getItem('instagramConnected') === 'true';
     setInstagramConnected(isConnected);
     return isConnected;
@@ -313,13 +302,19 @@ export const Studio = () => {
     setPosting(true);
     
     try {
-      // Simulação do processo de postagem no Instagram
-      await new Promise(resolve => setTimeout(resolve, 3000));
+      // Publica no Instagram usando as credenciais configuradas
+      const result = await postToInstagram(
+        generatedContent.images[0], 
+        `${generatedContent.text}\n\n${generatedContent.hashtags}`
+      );
       
-      // Simulando sucesso na postagem
-      alert('Post publicado no Instagram com sucesso!');
-      localStorage.setItem('instagramConnected', 'true');
-      navigate("/");
+      if (result.success) {
+        alert(result.message);
+        localStorage.setItem('instagramConnected', 'true');
+        navigate("/");
+      } else {
+        alert(result.message);
+      }
       
     } catch (error) {
       console.error('Error posting to Instagram:', error);
