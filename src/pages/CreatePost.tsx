@@ -7,7 +7,6 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious } from "@/components/ui/carousel";
 import { Input } from "@/components/ui/input";
 import { Checkbox } from "@/components/ui/checkbox";
 import {
@@ -37,12 +36,11 @@ const QUICK_PROMPTS: Record<ContentType, string[]> = {
   story: ["Enquete interativa", "Caixa de perguntas", "Fundo para texto", "Anúncio de produto"],
 };
 
-export const CreatePost = () => {
+const CreatePost = () => {
   const navigate = useNavigate();
   const [activeTab, setActiveTab] = React.useState<ContentType>("post");
   const [prompt, setPrompt] = React.useState("");
   const [generatedImages, setGeneratedImages] = React.useState<string[]>([]);
-  const [generatedCaption, setGeneratedCaption] = React.useState("");
   const [isLoading, setIsLoading] = React.useState(false);
   const [customCaption, setCustomCaption] = React.useState("");
 
@@ -53,7 +51,6 @@ export const CreatePost = () => {
     }
     setIsLoading(true);
     setGeneratedImages([]);
-    setGeneratedCaption("");
     const loadingToast = showLoading("Nossa IA está criando seu conteúdo...");
 
     try {
@@ -77,7 +74,6 @@ export const CreatePost = () => {
       }
 
       setGeneratedImages(images);
-      setGeneratedCaption(caption);
       setCustomCaption(caption);
       showSuccess("Conteúdo gerado com sucesso!");
     } catch (error: any) {
@@ -106,7 +102,8 @@ export const CreatePost = () => {
       } else {
         throw new Error(result.message);
       }
-    } catch (error: any) {
+    } catch (error: any)
+    {
       showError(`Falha ao publicar: ${error.message}`);
     } finally {
       dismissToast(loadingToast);
@@ -174,19 +171,7 @@ export const CreatePost = () => {
               {isLoading && <Loader2 className="w-10 h-10 text-gray-400 animate-spin" />}
               {!isLoading && generatedImages.length === 0 && <p className="text-gray-500">Sua prévia aparecerá aqui</p>}
               {!isLoading && generatedImages.length > 0 && (
-                activeTab === 'post' ? (
-                  <img src={generatedImages[0]} alt="Prévia" className="w-full h-full object-cover" />
-                ) : (
-                  <Carousel className="w-full h-full">
-                    <CarouselContent>
-                      {generatedImages.map((img, i) => (
-                        <CarouselItem key={i}><img src={img} alt={`Prévia ${i+1}`} className="w-full h-full object-cover" /></CarouselItem>
-                      ))}
-                    </CarouselContent>
-                    <CarouselPrevious className="ml-16" />
-                    <CarouselNext className="mr-16" />
-                  </Carousel>
-                )
+                 <img src={generatedImages[0]} alt="Prévia" className="w-full h-full object-cover" />
               )}
             </div>
             <div className="flex items-center justify-between text-sm text-gray-600 mb-4">
