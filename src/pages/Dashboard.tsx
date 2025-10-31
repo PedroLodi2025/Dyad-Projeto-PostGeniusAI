@@ -30,7 +30,6 @@ import {
 
 export const Dashboard = () => {
   const navigate = useNavigate();
-  const [showContentModal, setShowContentModal] = React.useState(false);
 
   const stats = [
     { title: "Total de Posts", value: "156", icon: Image, color: "text-blue-600" },
@@ -93,12 +92,7 @@ export const Dashboard = () => {
   ];
 
   const handleCreatePost = () => {
-    setShowContentModal(true);
-  };
-
-  const handleContentSelect = (type: "single" | "carousel" | "story") => {
-    setShowContentModal(false);
-    navigate(`/create-post?type=${type}`);
+    navigate("/studio");
   };
 
   return (
@@ -272,52 +266,6 @@ export const Dashboard = () => {
           </div>
         </div>
       </main>
-
-      {/* Content Type Selection Modal */}
-      {showContentModal && (
-        <div className="fixed inset-0 bg-black bg-opacity-90 flex items-center justify-center z-50">
-          <div className="bg-black rounded-lg p-8 max-w-md w-full mx-4 border border-gray-800">
-            <h3 className="text-2xl font-bold text-white mb-8 text-center">
-              Qual tipo de conteúdo você quer criar?
-            </h3>
-            <div className="grid grid-cols-1 gap-6">
-              <Button 
-                className="h-32 flex flex-col items-center justify-center bg-yellow-600 hover:bg-yellow-700 border border-yellow-500"
-                onClick={() => handleContentSelect("single")}
-              >
-                <Image className="w-16 h-16 text-yellow-200 mb-4" />
-                <span className="text-xl font-medium text-white">Post Único</span>
-                <span className="text-sm text-yellow-200">1 imagem</span>
-              </Button>
-              <Button 
-                className="h-32 flex flex-col items-center justify-center bg-yellow-600 hover:bg-yellow-700 border border-yellow-500"
-                onClick={() => handleContentSelect("carousel")}
-              >
-                <Image className="w-16 h-16 text-yellow-200 mb-4" />
-                <span className="text-xl font-medium text-white">Carrossel</span>
-                <span className="text-sm text-yellow-200">2-5 imagens</span>
-              </Button>
-              <Button 
-                className="h-32 flex flex-col items-center justify-center bg-yellow-600 hover:bg-yellow-700 border border-yellow-500"
-                onClick={() => handleContentSelect("story")}
-              >
-                <Video className="w-16 h-16 text-yellow-200 mb-4" />
-                <span className="text-xl font-medium text-white">Story</span>
-                <span className="text-sm text-yellow-200">3-5 imagens</span>
-              </Button>
-            </div>
-            <div className="mt-8 flex justify-center">
-              <Button 
-                variant="outline" 
-                className="border-gray-600 text-white hover:bg-gray-800"
-                onClick={() => setShowContentModal(false)}
-              >
-                Cancelar
-              </Button>
-            </div>
-          </div>
-        </div>
-      )}
     </div>
   );
 };
