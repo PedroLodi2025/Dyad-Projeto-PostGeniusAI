@@ -31,7 +31,11 @@ import {
   MessageCircle,
   Save,
   Clock,
-  RefreshCw
+  RefreshCw,
+  Instagram,
+  AlertCircle,
+  CheckCircle,
+  XCircle
 } from "lucide-react";
 import { generateImage, generateText, generateCarouselImages, PollinationsImageOptions, PollinationsTextOptions } from "@/utils/pollinations";
 
@@ -51,6 +55,17 @@ interface GeneratedContent {
   };
 }
 
+interface InstagramAccount {
+  id: string;
+  username: string;
+  profile_picture: string;
+  followers_count: number;
+  following_count: number;
+  media_count: number;
+  is_connected: boolean;
+  last_connected?: string;
+}
+
 export const Studio = () => {
   const navigate = useNavigate();
   const [prompt, setPrompt] = React.useState("");
@@ -60,6 +75,22 @@ export const Studio = () => {
   const [loading, setLoading] = React.useState(false);
   const [generatedContent, setGeneratedContent] = React.useState<GeneratedContent | null>(null);
   const [activeTab, setActiveTab] = React.useState("single");
+  const [instagramConnected, setInstagramConnected] = React.useState(false);
+  const [posting, setPosting] = React.useState(false);
+  const [scheduleDate, setScheduleDate] = React.useState("");
+  const [scheduleTime, setScheduleTime] = React.useState("");
+
+  // Simulação de verificação de conexão do Instagram
+  const checkInstagramConnection = () => {
+    // Verificar se o usuário tem uma conexão ativa
+    const isConnected = localStorage.getItem('instagramConnected') === 'true';
+    setInstagramConnected(isConnected);
+    return isConnected;
+  };
+
+  React.useEffect(() => {
+    checkInstagramConnection();
+  }, []);
 
   const toneOptions = ["Profissional", "Casual", "Educativo", "Inspirador"];
   const audienceOptions = ["Geral", "Empreendedores", "Saúde", "Educação", "Lifestyle", "Tecnologia"];
@@ -267,25 +298,72 @@ export const Studio = () => {
     alert('Rascunho salvo com sucesso!');
   };
 
-  const handlePublishNow = () => {
+  const handlePublishNow = async () => {
     if (!generatedContent) {
       alert('Por favor, gere conteúdo primeiro antes de publicar.');
       return;
     }
+
+    if (!instagramConnected) {
+      alert('Você precisa conectar sua conta do Instagram primeiro. Redirecionando para página de conexão...');
+      navigate("/instagram-connection");
+      return;
+    }
+
+    setPosting(true);
     
-    // Simulação de publicação
-    alert('Post publicado com sucesso!');
-    navigate("/");
+    try {
+      // Simulação do processo de postagem no Instagram
+      await new Promise(resolve => setTimeout(resolve, 3000));
+      
+      // Simulando sucesso na postagem
+      alert('Post publicado no Instagram com sucesso!');
+      localStorage.setItem('instagramConnected', 'true');
+      navigate("/");
+      
+    } catch (error) {
+      console.error('Error posting to Instagram:', error);
+      alert('Erro ao postar no Instagram. Tente novamente.');
+    } finally {
+      setPosting(false);
+    }
   };
 
-  const handleSchedulePost = () => {
+  const handleSchedulePost = async () => {
     if (!generatedContent) {
       alert('Por favor, gere conteúdo primeiro antes de agendar.');
       return;
     }
+
+    if (!instagramConnected) {
+      alert('Você precisa conectar sua conta do Instagram primeiro. Redirecionando para página de conexão...');
+      navigate("/instagram-connection");
+      return;
+    }
+
+    if (!scheduleDate || !scheduleTime) {
+      alert('Por favor, selecione a data e hora para agendar o post.');
+      return;
+    }
+
+    const scheduleDateTime = `${scheduleDate}T${scheduleTime}`;
+    setPosting(true);
     
-    // Simulação de agendamento
-    alert('Post agendado com sucesso!');
+    try {
+      // Simulação do processo de agendamento
+      await new Promise(resolve => setTimeout(resolve, 3000));
+      
+      // Simulando sucesso no agendamento
+      alert(`Post agendado para ${new Date(scheduleDateTime).toLocaleString()} com sucesso!`);
+      localStorage.setItem('instagramConnected', 'true');
+      navigate("/");
+      
+    } catch (error) {
+      console.error('Error scheduling post:', error);
+      alert('Erro ao agendar post. Tente novamente.');
+    } finally {
+      setPosting(false);
+    }
   };
 
   const handleDownload = (index: number = 0) => {
@@ -316,6 +394,10 @@ export const Studio = () => {
         alert('Texto copiado para clipboard!');
       });
     }
+  };
+
+  const connectInstagram = () => {
+    navigate("/instagram-connection");
   };
 
   return (
@@ -350,6 +432,33 @@ export const Studio = () => {
           </div>
         </div>
       </header>
+
+      {/* Instagram Connection Banner */}
+      {!instagramConnected && (
+        <div className="bg-yellow-50 border-b border-yellow-200">
+          <div className="container mx-auto px-4 py-3">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-3">
+                <AlertCircle className="w-5 h-5 text-yellow-600" />
+                <div>
+                  <p className="text-sm font-medium text-yellow-800">
+                    Você precisa conectar sua conta do Instagram para postar
+                  </p>
+                  <p className="text-xs text-yellow-600">
+                    Conecte sua conta para acessar todas as funcionalidades de postagem
+                  </p>
+                </div>
+              </div>
+              <Button 
+                onClick={connectInstagram}
+                className="bg-yellow-600 hover:bg-yellow-700 text-white text-sm"
+              >
+                Conectar Instagram
+              </Button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Main Content */}
       <main className="container mx-auto px-4 py-8">
@@ -628,18 +737,68 @@ export const Studio = () => {
                       variant="outline" 
                       className="flex items-center gap-2"
                       onClick={handleSchedulePost}
+                      disabled={!instagramConnected}
                     >
                       <Clock className="w-4 h-4" />
                       Agendar Post
                     </Button>
                   </div>
                   
+                  {/* Schedule Inputs */}
+                  {generatedContent && !instagramConnected && (
+                    <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-4">
+                      <div className="flex items-center gap-2 mb-2">
+                        <AlertCircle className="w-4 h-4 text-yellow-600" />
+                        <span className="text-sm font-medium text-yellow-800">Conecte seu Instagram para agendar posts</span>
+                      </div>
+                      <p className="text-xs text-yellow-600">Você precisa conectar sua conta do Instagram primeiro.</p>
+                    </div>
+                  )}
+
+                  {generatedContent && instagramConnected && (
+                    <div className="space-y-3">
+                      <div className="grid grid-cols-2 gap-4">
+                        <div>
+                          <Label htmlFor="scheduleDate">Data</Label>
+                          <Input
+                            id="scheduleDate"
+                            type="date"
+                            value={scheduleDate}
+                            onChange={(e) => setScheduleDate(e.target.value)}
+                            className="mt-2"
+                          />
+                        </div>
+                        <div>
+                          <Label htmlFor="scheduleTime">Hora</Label>
+                          <Input
+                            id="scheduleTime"
+                            type="time"
+                            value={scheduleTime}
+                            onChange={(e) => setScheduleTime(e.target.value)}
+                            className="mt-2"
+                          />
+                        </div>
+                      </div>
+                    </div>
+                  )}
+                  
                   <div className="grid grid-cols-2 gap-4">
                     <Button 
                       className="bg-green-600 hover:bg-green-700 text-white flex items-center gap-2"
                       onClick={handlePublishNow}
+                      disabled={!instagramConnected}
                     >
-                      Postar Agora
+                      {posting ? (
+                        <>
+                          <Loader2 className="w-4 h-4 animate-spin" />
+                          Publicando...
+                        </>
+                      ) : (
+                        <>
+                          <Instagram className="w-4 h-4" />
+                          Postar Agora
+                        </>
+                      )}
                     </Button>
                     <Button 
                       variant="outline" 
@@ -651,6 +810,16 @@ export const Studio = () => {
                       Gerar Novamente
                     </Button>
                   </div>
+
+                  {!instagramConnected && (
+                    <div className="bg-red-50 border border-red-200 rounded-lg p-4">
+                      <div className="flex items-center gap-2">
+                        <XCircle className="w-4 h-4 text-red-600" />
+                        <span className="text-sm font-medium text-red-800">Instagram não conectado</span>
+                      </div>
+                      <p className="text-xs text-red-600 mt-1">Conecte sua conta para postar no Instagram.</p>
+                    </div>
+                  )}
                 </CardContent>
               </Card>
             </div>

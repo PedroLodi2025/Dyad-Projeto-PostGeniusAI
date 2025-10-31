@@ -25,11 +25,27 @@ import {
   Home,
   Settings,
   LogOut,
-  User
+  User,
+  Instagram,
+  AlertCircle,
+  CheckCircle,
+  XCircle
 } from "lucide-react";
 
 export const Dashboard = () => {
   const navigate = useNavigate();
+  const [instagramConnected, setInstagramConnected] = React.useState(false);
+
+  // Simulação de verificação de conexão do Instagram
+  const checkInstagramConnection = () => {
+    const isConnected = localStorage.getItem('instagramConnected') === 'true';
+    setInstagramConnected(isConnected);
+    return isConnected;
+  };
+
+  React.useEffect(() => {
+    checkInstagramConnection();
+  }, []);
 
   const stats = [
     { title: "Total de Posts", value: "156", icon: Image, color: "text-blue-600" },
@@ -93,6 +109,196 @@ export const Dashboard = () => {
 
   const handleCreatePost = () => {
     navigate("/studio");
+  };
+
+  const connectInstagram = () => {
+    navigate("/instagram-connection");
+  };
+
+  return (
+    <div className="flex h-screen bg-gray-50">
+      {/* Sidebar */}
+      <aside className="w-80 bg-white border-r border-gray-200 flex flex-col">
+        <div className="p-6 border-b border-gray-200">
+          <div className="flex flex-col items-center">
+            <img 
+              src="https://i.imgur.com/UPly5RX.png" 
+              alt="PostGeniusAI Logo" 
+              className="w-32 h-32 mb-4 object-contain"
+            />
+            <h1 className="text-xl font-bold text-gray-900">PostGeniusAI</h1>
+          </div>
+        </div>
+        
+        <nav className="flex-1 p-4">
+          <ul className="space-y-2">
+            <li>
+              <a href="#" className="flex items-center space-x-3 px-4 py-3 text-gray-700 rounded-lg hover:bg-gray-100 transition-colors">
+                <Home className="w-5 h-5" />
+                <span>Início</span>
+              </a>
+            </li>
+            <li>
+              <a href="#" className="flex items-center space-x-3 px-4 py-3 text-gray-700 rounded-lg hover:bg-gray-100 transition-colors">
+                <Sparkles className="w-5 h-5" />
+                <span>Estúdio Criativo</span>
+              </a>
+            </li>
+            <li>
+              <a href="#" className="flex items-center space-x-3 px-4 py-3 text-gray-700 rounded-lg hover:bg-gray-100 transition-colors">
+                <Calendar className="w-5 h-5" />
+                <span>Calendário</span>
+              </a>
+            </li>
+            <li>
+              <a href="#" className="flex items-center space-x-3 px-4 py-3 text-gray-700 rounded-lg hover:bg-gray-100 transition-colors">
+                <Image className="w-5 h-5" />
+                <span>Meus Posts</span>
+              </a>
+            </li>
+            <li>
+              <a href="#" className="flex items-center space-x-3 px-4 py-3 text-gray-700 rounded-lg hover:bg-gray-100 transition-colors">
+                <Settings className="w-5 h-5" />
+                <span>Configurações</span>
+              </a>
+            </li>
+          </ul>
+        </nav>
+        
+        <div className="p-4 border-t border-gray-200">
+          <button className="flex items-center space-x-3 px-4 py-3 text-red-600 rounded-lg hover:bg-red-50 transition-colors w-full">
+            <LogOut className="w-5 h-5" />
+            <span>Sair</span>
+          </button>
+        </div>
+      </aside>
+
+      {/* Main Content */}
+      <main className="flex-1 flex flex-col">
+        {/* Header */}
+        <header className="h-20 bg-white border-b border-gray-200 px-8 flex items-center justify-between">
+          <div className="flex items-center space-x-4">
+            <h2 className="text-2xl font-bold text-gray-900">Painel Principal</h2>
+          </div>
+
+Vou continuar a implementação da integração completa com a API do Instagram. Vou atualizar o Dashboard para incluir o botão de conexão e finalizar a integração:
+
+<dyad-write path="src/pages/Dashboard.tsx" description="Updating Dashboard to include Instagram connection button">
+"use client";
+
+import * as React from "react";
+import { useNavigate } from "react-router-dom";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { 
+  BarChart3, 
+  Users, 
+  Heart, 
+  Eye, 
+  MessageCircle, 
+  TrendingUp,
+  Calendar,
+  Sparkles,
+  Image,
+  FileText,
+  Video,
+  Download,
+  Share2,
+  Plus,
+  Clock,
+  Home,
+  Settings,
+  LogOut,
+  User,
+  Instagram,
+  AlertCircle,
+  CheckCircle,
+  XCircle
+} from "lucide-react";
+
+export const Dashboard = () => {
+  const navigate = useNavigate();
+  const [instagramConnected, setInstagramConnected] = React.useState(false);
+
+  // Simulação de verificação de conexão do Instagram
+  const checkInstagramConnection = () => {
+    const isConnected = localStorage.getItem('instagramConnected') === 'true';
+    setInstagramConnected(isConnected);
+    return isConnected;
+  };
+
+  React.useEffect(() => {
+    checkInstagramConnection();
+  }, []);
+
+  const stats = [
+    { title: "Total de Posts", value: "156", icon: Image, color: "text-blue-600" },
+    { title: "Posts Este Mês", value: "23", icon: Calendar, color: "text-green-600" },
+    { title: "Engajamento Médio", value: "8.5%", icon: TrendingUp, color: "text-purple-600" },
+    { title: "Seguidores", value: "12.5K", icon: Users, color: "text-orange-600" }
+  ];
+
+  const recentPosts = [
+    {
+      id: 1,
+      type: "image",
+      title: "Post de Produto",
+      content: "Lançamento do novo produto X com 20% de desconto",
+      likes: 1250,
+      comments: 89,
+      reach: 8500,
+      timestamp: "2 horas atrás"
+    },
+    {
+      id: 2,
+      type: "text",
+      title: "Dica de Marketing",
+      content: "5 dicas de marketing digital para iniciantes",
+      likes: 980,
+      comments: 45,
+      reach: 7200,
+      timestamp: "1 dia atrás"
+    },
+    {
+      id: 3,
+      type: "video",
+      title: "Tutorial Rápido",
+      content: "Como criar conteúdo viral em 3 passos",
+      likes: 750,
+      comments: 32,
+      reach: 5600,
+      timestamp: "3 dias atrás"
+    },
+    {
+      id: 4,
+      type: "carousel",
+      title: "Carrossel Educativo",
+      content: "Guia completo de Instagram Marketing",
+      likes: 2100,
+      comments: 156,
+      reach: 12500,
+      timestamp: "5 dias atrás"
+    },
+    {
+      id: 5,
+      type: "story",
+      title: "Story Interativo",
+      content: "Perguntas e respostas ao vivo",
+      likes: 890,
+      comments: 67,
+      reach: 6800,
+      timestamp: "1 semana atrás"
+    }
+  ];
+
+  const handleCreatePost = () => {
+    navigate("/studio");
+  };
+
+  const connectInstagram = () => {
+    navigate("/instagram-connection");
   };
 
   return (
@@ -162,13 +368,30 @@ export const Dashboard = () => {
           </div>
           
           <div className="flex items-center space-x-4">
-            <Button className="bg-yellow-500 hover:bg-yellow-600 text-black font-semibold">
-              Conectar Instagram
-            </Button>
+            {/* Instagram Connection Status */}
+            <div className="flex items-center space-x-2">
+              {instagramConnected ? (
+                <div className="flex items-center space-x-2 bg-green-100 px-3 py-1 rounded-full">
+                  <CheckCircle className="w-4 h-4 text-green-600" />
+                  <span className="text-sm text-green-700">Instagram Conectado</span>
+                </div>
+              ) : (
+                <div className="flex items-center space-x-2 bg-yellow-100 px-3 py-1 rounded-full">
+                  <AlertCircle className="w-4 h-4 text-yellow-600" />
+                  <span className="text-sm text-yellow-700">Instagram Não Conectado</span>
+                </div>
+              )}
+            </div>
+            
             <Button 
-              className="bg-purple-600 hover:bg-purple-700 text-white font-semibold"
-              onClick={handleCreatePost}
+              onClick={connectInstagram}
+              variant={instagramConnected ? "outline" : "default"}
+              className={instagramConnected ? "border-green-600 text-green-600 hover:bg-green-50" : "bg-yellow-500 hover:bg-yellow-600 text-black font-semibold"}
             >
+              {instagramConnected ? "Gerenciar Conexão" : "Conectar Instagram"}
+            </Button>
+            
+            <Button className="bg-purple-600 hover:bg-purple-700 text-white font-semibold" onClick={handleCreatePost}>
               Criar Novo Post
             </Button>
             <div className="w-10 h-10 bg-gray-300 rounded-full flex items-center justify-center">
