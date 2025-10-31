@@ -65,47 +65,70 @@ export const Studio = () => {
   const audienceOptions = ["Geral", "Empreendedores", "Saúde", "Educação", "Lifestyle", "Tecnologia"];
   const visualStyleOptions = ["Fotografia realista", "Flat design", "Ilustração", "Minimalista", "Colorido"];
 
-  const buildPrompt = () => {
+  const buildImagePrompt = () => {
     let fullPrompt = prompt;
     
     // Adicionar tom da mensagem
     if (tone === "Profissional") {
-      fullPrompt += ", estilo profissional e corporativo";
+      fullPrompt += ", professional corporate style";
     } else if (tone === "Casual") {
-      fullPrompt += ", estilo casual e descontraído";
+      fullPrompt += ", casual and relaxed style";
     } else if (tone === "Educativo") {
-      fullPrompt += ", estilo educativo e informativo";
+      fullPrompt += ", educational and informative style";
     } else if (tone === "Inspirador") {
-      fullPrompt += ", estilo inspirador e motivacional";
+      fullPrompt += ", inspirational and motivational style";
     }
     
     // Adicionar tipo de público
     if (audience === "Empreendedores") {
-      fullPrompt += ", focado em negócios e empreendedorismo";
+      fullPrompt += ", business and entrepreneurship focused";
     } else if (audience === "Saúde") {
-      fullPrompt += ", focado em saúde e bem-estar";
+      fullPrompt += ", health and wellness focused";
     } else if (audience === "Educação") {
-      fullPrompt += ", focado em educação e aprendizado";
+      fullPrompt += ", education and learning focused";
     } else if (audience === "Lifestyle") {
-      fullPrompt += ", focado em estilo de vida e qualidade de vida";
+      fullPrompt += ", lifestyle and quality of life focused";
     } else if (audience === "Tecnologia") {
-      fullPrompt += ", focado em tecnologia e inovação";
+      fullPrompt += ", technology and innovation focused";
     }
     
     // Adicionar estilo visual
     if (visualStyle === "Fotografia realista") {
-      fullPrompt += ", fotografia realista de alta qualidade";
+      fullPrompt += ", high quality realistic photography, professional lighting, sharp focus, 8k resolution";
     } else if (visualStyle === "Flat design") {
-      fullPrompt += ", design flat e moderno";
+      fullPrompt += ", flat design, modern and clean, vector art, minimalistic";
     } else if (visualStyle === "Ilustração") {
-      fullPrompt += ", ilustração criativa e artística";
+      fullPrompt += ", creative illustration, artistic style, detailed artwork";
     } else if (visualStyle === "Minimalista") {
-      fullPrompt += ", design minimalista e limpo";
+      fullPrompt += ", minimalist design, clean and simple, ample white space";
     } else if (visualStyle === "Colorido") {
-      fullPrompt += ", cores vibrantes e atraentes";
+      fullPrompt += ", vibrant colors, eye-catching, colorful palette";
     }
     
+    // Adicionar qualidade e detalhes
+    fullPrompt += ", high quality, detailed, professional, photorealistic, sharp focus, best quality, masterpiece";
+    
     return fullPrompt;
+  };
+
+  const buildTextPrompt = (contentType: string) => {
+    let textPrompt = `Create a social media caption in ${tone.toLowerCase()} tone for ${audience.toLowerCase()} audience about: "${prompt}". `;
+    
+    if (contentType === "single") {
+      textPrompt += "Make it engaging and concise, suitable for a single image post. ";
+    } else if (contentType === "carousel") {
+      textPrompt += "Make it engaging and informative, suitable for a carousel post with multiple images. ";
+    } else if (contentType === "story") {
+      textPrompt += "Make it short, fun and engaging, suitable for an Instagram story. ";
+    }
+    
+    textPrompt += "Return only the final caption text without any explanations, suggestions or lists.";
+    
+    return textPrompt;
+  };
+
+  const buildHashtagPrompt = () => {
+    return `Generate 8-12 relevant and popular hashtags for social media content about: "${prompt}" for ${audience.toLowerCase()} audience. Return only the hashtags separated by spaces, without any explanations or lists.`;
   };
 
   const generateContent = async () => {
@@ -117,7 +140,7 @@ export const Studio = () => {
     setLoading(true);
     
     try {
-      const fullPrompt = buildPrompt();
+      const imagePrompt = buildImagePrompt();
       let images: string[] = [];
       let text = "";
       let hashtags = "";
@@ -125,7 +148,7 @@ export const Studio = () => {
       if (activeTab === "single") {
         // Gerar imagem única
         const imageOptions: PollinationsImageOptions = {
-          prompt: fullPrompt,
+          prompt: imagePrompt,
           width: 1080,
           height: 1080,
           model: "flux"
@@ -135,16 +158,16 @@ export const Studio = () => {
         
         // Gerar texto descritivo
         const textOptions: PollinationsTextOptions = {
-          prompt: `Crie uma legenda curta e engajadora no tom ${tone.toLowerCase()} para o público ${audience.toLowerCase()} sobre: "${fullPrompt}"`,
-          max_tokens: 150,
-          temperature: 0.8
+          prompt: buildTextPrompt("single"),
+          max_tokens: 200,
+          temperature: 0.7
         };
         text = await generateText(textOptions);
         
         // Gerar hashtags
         const hashtagOptions: PollinationsTextOptions = {
-          prompt: `Gere hashtags relevantes para o conteúdo sobre: "${fullPrompt}"`,
-          max_tokens: 100,
+          prompt: buildHashtagPrompt(),
+          max_tokens: 150,
           temperature: 0.7
         };
         hashtags = await generateText(hashtagOptions);
@@ -152,7 +175,7 @@ export const Studio = () => {
       } else if (activeTab === "carousel") {
         // Gerar múltiplas imagens para carrossel
         const imageOptions: PollinationsImageOptions = {
-          prompt: fullPrompt,
+          prompt: imagePrompt,
           width: 1080,
           height: 1080,
           model: "flux"
@@ -161,16 +184,16 @@ export const Studio = () => {
         
         // Gerar texto para o carrossel
         const textOptions: PollinationsTextOptions = {
-          prompt: `Crie uma legenda curta e engajadora no tom ${tone.toLowerCase()} para o público ${audience.toLowerCase()} para este carrossel sobre: "${fullPrompt}"`,
-          max_tokens: 200,
-          temperature: 0.8
+          prompt: buildTextPrompt("carousel"),
+          max_tokens: 250,
+          temperature: 0.7
         };
         text = await generateText(textOptions);
         
         // Gerar hashtags
         const hashtagOptions: PollinationsTextOptions = {
-          prompt: `Gere hashtags relevantes para o conteúdo sobre: "${fullPrompt}"`,
-          max_tokens: 100,
+          prompt: buildHashtagPrompt(),
+          max_tokens: 150,
           temperature: 0.7
         };
         hashtags = await generateText(hashtagOptions);
@@ -178,7 +201,7 @@ export const Studio = () => {
       } else if (activeTab === "story") {
         // Gerar imagens para story
         const imageOptions: PollinationsImageOptions = {
-          prompt: fullPrompt,
+          prompt: imagePrompt,
           width: 1080,
           height: 1920,
           model: "flux"
@@ -187,16 +210,16 @@ export const Studio = () => {
         
         // Gerar texto para story
         const textOptions: PollinationsTextOptions = {
-          prompt: `Crie uma legenda curta e divertida no tom ${tone.toLowerCase()} para o público ${audience.toLowerCase()} para esta story sobre: "${fullPrompt}"`,
-          max_tokens: 100,
-          temperature: 0.9
+          prompt: buildTextPrompt("story"),
+          max_tokens: 150,
+          temperature: 0.8
         };
         text = await generateText(textOptions);
         
         // Gerar hashtags
         const hashtagOptions: PollinationsTextOptions = {
-          prompt: `Gere hashtags relevantes para o conteúdo sobre: "${fullPrompt}"`,
-          max_tokens: 100,
+          prompt: buildHashtagPrompt(),
+          max_tokens: 150,
           temperature: 0.7
         };
         hashtags = await generateText(hashtagOptions);
@@ -529,7 +552,7 @@ export const Studio = () => {
                       {/* Generated Text */}
                       <div className="bg-gray-50 rounded-lg p-4">
                         <h4 className="font-medium text-gray-900 mb-2">Legenda Gerada:</h4>
-                        <p className="text-sm text-gray-700">{generatedContent.text}</p>
+                        <p className="text-sm text-gray-700 whitespace-pre-wrap">{generatedContent.text}</p>
                       </div>
 
                       {/* Generated Hashtags */}
