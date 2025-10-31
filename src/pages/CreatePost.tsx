@@ -6,7 +6,6 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Input } from "@/components/ui/input";
 import { Checkbox } from "@/components/ui/checkbox";
 import {
@@ -14,9 +13,6 @@ import {
   ArrowLeft,
   Settings,
   Upload,
-  Image as ImageIcon,
-  LayoutGrid,
-  Film,
   Loader2,
   Download,
   Share2,
@@ -24,23 +20,16 @@ import {
   MessageCircle,
   Eye,
 } from "lucide-react";
-import { generateCarouselImages, generateText } from "@/utils/pollinations";
+import { generateImage, generateText } from "@/utils/pollinations";
 import { showSuccess, showError, showLoading, dismissToast } from "@/utils/toast";
 import { postToInstagram } from "@/utils/instagram";
 
-type ContentType = "post" | "carousel" | "story";
-
-const QUICK_PROMPTS: Record<ContentType, string[]> = {
-  post: ["Arte digital 4K", "Foto realista", "Estilo fantasia", "Cores vibrantes"],
-  carousel: ["Infográfico sobre marketing", "Passo a passo", "Dicas rápidas", "Linha do tempo"],
-  story: ["Enquete interativa", "Caixa de perguntas", "Fundo para texto", "Anúncio de produto"],
-};
+const QUICK_POST_PROMPTS = ["Arte digital 4K", "Foto realista", "Estilo fantasia", "Cores vibrantes"];
 
 const CreatePost = () => {
   const navigate = useNavigate();
-  const [activeTab, setActiveTab] = React.useState<ContentType>("post");
   const [prompt, setPrompt] = React.useState("");
-  const [generatedImages, setGeneratedImages] = React.useState<string[]>([]);
+  const [generatedImage, setGeneratedImage] = React.useState<string | null>(null);
   const [isLoading, setIsLoading] = React.useState(false);
   const [customCaption, setCustomCaption] = React.useState("");
 
@@ -50,30 +39,22 @@ const CreatePost = () => {
       return;
     }
     setIsLoading(true);
-    setGeneratedImages([]);
+    setGeneratedImage(null);
     const loadingToast = showLoading("Nossa IA está criando seu conteúdo...");
 
     try {
-      let imageOptions = { prompt, width: 1080, height: 1080 };
-      let imageCount = 1;
-
-      if (activeTab === "carousel") {
-        imageCount = 3;
-      } else if (activeTab === "story") {
-        imageCount = 3;
-        imageOptions.height = 1920;
-      }
-
-      const [images, caption] = await Promise.all([
-        generateCarouselImages(imageOptions, imageCount),
+      const imageOptions = { prompt, width: 1080, height: 1080 };
+      
+      const [imageUrl, caption] = await Promise.all([
+        generateImage(imageOptions),
         generateText({ prompt: `Escreva uma legenda para um post no Instagram sobre: ${prompt}` }),
       ]);
 
-      if (images.length === 0) {
-        throw new Error("A IA não conseguiu gerar as imagens. Tente um prompt diferente.");
+      if (!imageUrl) {
+        throw new Error("A IA não conseguiu gerar a imagem. Tente um prompt diferente.");
       }
 
-      setGeneratedImages(images);
+      setGeneratedImage(imageUrl);
       setCustomCaption(caption);
       showSuccess("Conteúdo gerado com sucesso!");
     } catch (error: any) {
@@ -85,139 +66,25 @@ const CreatePost = () => {
   };
 
   const handlePublish = async () => {
-    if (activeTab !== 'post') {
-      showError("A publicação de carrosséis e stories ainda não está disponível.");
-      return;
-    }
-    if (generatedImages.length === 0) {
+    if (!generatedImage) {
       showError("Gere um conteúdo antes de publicar.");
       return;
     }
     const loadingToast = showLoading("Publicando no Instagram...");
     try {
-      const result = await postToInstagram(generatedImages[0], customCaption);
+      const result = await postToInstagram(generatedImage, customCaption);
       if (result.success) {
         showSuccess("Post publicado com sucesso!");
         navigate("/");
       } else {
         throw new Error(result.message);
       }
-    } catch (error: any)
-    {
+    } catch (error: any) {
       showError(`Falha ao publicar: ${error.message}`);
     } finally {
       dismissToast(loadingToast);
     }
   };
-
-  const renderContentGrid = () => (
-    <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 mt-8">
-      {/* Coluna da Esquerda - Criação */}
-      <div className="space-y-8">
-        <Card>
-          <CardHeader>
-            <CardTitle>1. Descreva sua Ideia</CardTitle>
-            <CardDescription>
-              Diga à nossa IA o que você quer criar. Quanto mais detalhes, melhor!
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            <Textarea
-              placeholder="Ex: Um gato astronauta flutuando no espaço com planetas de lã, estilo cartoon."
-              className="min-h-[120px] mb-4"
-              value={prompt}
-              onChange={(e) => setPrompt(e.target.value)}
-            />
-            <div className="mb-4">
-              <Label className="text-xs text-gray-500">Sugestões rápidas:</Label>
-              <div className="flex flex-wrap gap-2 mt-1">
-                {QUICK_PROMPTS[activeTab].map((p) => (
-                  <Button key={p} variant="outline" size="sm" onClick={() => setPrompt(prev => `${prev} ${p}`.trim())}>
-                    {p}
-                  </Button>
-                ))}
-              </div>
-            </div>
-            <Button onClick={handleGenerateContent} disabled={isLoading} className="w-full">
-              {isLoading ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <Sparkles className="w-4 h-4 mr-2" />}
-              {isLoading ? "Gerando..." : "Gerar Conteúdo"}
-            </Button>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardHeader>
-            <CardTitle>Ou Faça Upload Manual</CardTitle>
-            <CardDescription>
-              Prefere usar suas próprias mídias? Sem problemas.
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="text-center py-10 border-2 border-dashed rounded-lg">
-            <Upload className="w-8 h-8 mx-auto text-gray-400 mb-2" />
-            <p className="text-gray-600">Arraste e solte seus arquivos aqui</p>
-            <p className="text-xs text-gray-500 my-2">ou</p>
-            <Button variant="outline">Selecionar Arquivos</Button>
-          </CardContent>
-        </Card>
-      </div>
-
-      {/* Coluna da Direita - Prévia */}
-      <div className="space-y-8">
-        <Card>
-          <CardHeader>
-            <CardTitle>2. Prévia do Conteúdo</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="aspect-square bg-gray-100 rounded-lg flex items-center justify-center overflow-hidden mb-4">
-              {isLoading && <Loader2 className="w-10 h-10 text-gray-400 animate-spin" />}
-              {!isLoading && generatedImages.length === 0 && <p className="text-gray-500">Sua prévia aparecerá aqui</p>}
-              {!isLoading && generatedImages.length > 0 && (
-                 <img src={generatedImages[0]} alt="Prévia" className="w-full h-full object-cover" />
-              )}
-            </div>
-            <div className="flex items-center justify-between text-sm text-gray-600 mb-4">
-              <div className="flex gap-4">
-                <span className="flex items-center gap-1"><Heart className="w-4 h-4" /> {generatedImages.length > 0 ? '1.2k' : 0}</span>
-                <span className="flex items-center gap-1"><MessageCircle className="w-4 h-4" /> {generatedImages.length > 0 ? 89 : 0}</span>
-                <span className="flex items-center gap-1"><Eye className="w-4 h-4" /> {generatedImages.length > 0 ? '25k' : 0}</span>
-              </div>
-              <div className="flex gap-2">
-                <Button variant="outline" size="sm" disabled={generatedImages.length === 0}><Download className="w-4 h-4 mr-1" /> Baixar</Button>
-                <Button variant="outline" size="sm" disabled={generatedImages.length === 0}><Share2 className="w-4 h-4 mr-1" /> Compartilhar</Button>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardHeader>
-            <CardTitle>3. Ajustes Finais</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="space-y-4">
-              <div>
-                <Label htmlFor="caption">Legenda</Label>
-                <Textarea
-                  id="caption"
-                  placeholder="Sua legenda gerada por IA aparecerá aqui..."
-                  className="min-h-[100px]"
-                  value={customCaption}
-                  onChange={(e) => setCustomCaption(e.target.value)}
-                  disabled={generatedImages.length === 0}
-                />
-              </div>
-              <div>
-                <Label htmlFor="hashtags">Hashtags</Label>
-                <Input id="hashtags" placeholder="#marketing #ai #socialmedia" disabled={generatedImages.length === 0} />
-              </div>
-              <div className="flex items-center space-x-2">
-                <Checkbox id="schedule" disabled={generatedImages.length === 0} />
-                <Label htmlFor="schedule">Agendar publicação</Label>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-      </div>
-    </div>
-  );
 
   return (
     <div className="min-h-screen bg-gray-50">
@@ -236,7 +103,7 @@ const CreatePost = () => {
             <Button variant="ghost" size="sm">
               <Settings className="w-4 h-4 mr-2" /> Configurações
             </Button>
-            <Button onClick={handlePublish} disabled={isLoading || generatedImages.length === 0}>
+            <Button onClick={handlePublish} disabled={isLoading || !generatedImage}>
               Publicar Agora
             </Button>
           </div>
@@ -245,22 +112,118 @@ const CreatePost = () => {
 
       <main className="container mx-auto p-4 md:p-8">
         <div className="text-center mb-8">
-          <h2 className="text-3xl font-bold">Crie Conteúdo com IA</h2>
+          <h2 className="text-3xl font-bold">Crie um Novo Post com IA</h2>
           <p className="text-gray-600">
-            Gere posts, carrosséis e stories incríveis com o poder de Pollinations.AI.
+            Gere posts incríveis com o poder de Pollinations.AI.
           </p>
         </div>
 
-        <Tabs value={activeTab} onValueChange={(v) => setActiveTab(v as ContentType)}>
-          <TabsList className="grid w-full grid-cols-3 max-w-lg mx-auto">
-            <TabsTrigger value="post"><ImageIcon className="w-4 h-4 mr-2" />Post Único</TabsTrigger>
-            <TabsTrigger value="carousel"><LayoutGrid className="w-4 h-4 mr-2" />Carrossel</TabsTrigger>
-            <TabsTrigger value="story"><Film className="w-4 h-4 mr-2" />Story</TabsTrigger>
-          </TabsList>
-          <TabsContent value="post">{renderContentGrid()}</TabsContent>
-          <TabsContent value="carousel">{renderContentGrid()}</TabsContent>
-          <TabsContent value="story">{renderContentGrid()}</TabsContent>
-        </Tabs>
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 mt-8">
+          {/* Coluna da Esquerda - Criação */}
+          <div className="space-y-8">
+            <Card>
+              <CardHeader>
+                <CardTitle>1. Descreva sua Ideia</CardTitle>
+                <CardDescription>
+                  Diga à nossa IA o que você quer criar. Quanto mais detalhes, melhor!
+                </CardDescription>
+              </CardHeader>
+              <CardContent>
+                <Textarea
+                  placeholder="Ex: Um gato astronauta flutuando no espaço com planetas de lã, estilo cartoon."
+                  className="min-h-[120px] mb-4"
+                  value={prompt}
+                  onChange={(e) => setPrompt(e.target.value)}
+                />
+                <div className="mb-4">
+                  <Label className="text-xs text-gray-500">Sugestões rápidas:</Label>
+                  <div className="flex flex-wrap gap-2 mt-1">
+                    {QUICK_POST_PROMPTS.map((p) => (
+                      <Button key={p} variant="outline" size="sm" onClick={() => setPrompt(prev => `${prev} ${p}`.trim())}>
+                        {p}
+                      </Button>
+                    ))}
+                  </div>
+                </div>
+                <Button onClick={handleGenerateContent} disabled={isLoading} className="w-full">
+                  {isLoading ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <Sparkles className="w-4 h-4 mr-2" />}
+                  {isLoading ? "Gerando..." : "Gerar Conteúdo"}
+                </Button>
+              </CardContent>
+            </Card>
+            <Card>
+              <CardHeader>
+                <CardTitle>Ou Faça Upload Manual</CardTitle>
+                <CardDescription>
+                  Prefere usar suas próprias mídias? Sem problemas.
+                </CardDescription>
+              </CardHeader>
+              <CardContent className="text-center py-10 border-2 border-dashed rounded-lg">
+                <Upload className="w-8 h-8 mx-auto text-gray-400 mb-2" />
+                <p className="text-gray-600">Arraste e solte seus arquivos aqui</p>
+                <p className="text-xs text-gray-500 my-2">ou</p>
+                <Button variant="outline">Selecionar Arquivos</Button>
+              </CardContent>
+            </Card>
+          </div>
+
+          {/* Coluna da Direita - Prévia */}
+          <div className="space-y-8">
+            <Card>
+              <CardHeader>
+                <CardTitle>2. Prévia do Conteúdo</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <div className="aspect-square bg-gray-100 rounded-lg flex items-center justify-center overflow-hidden mb-4">
+                  {isLoading && <Loader2 className="w-10 h-10 text-gray-400 animate-spin" />}
+                  {!isLoading && !generatedImage && <p className="text-gray-500">Sua prévia aparecerá aqui</p>}
+                  {!isLoading && generatedImage && (
+                     <img src={generatedImage} alt="Prévia" className="w-full h-full object-cover" />
+                  )}
+                </div>
+                <div className="flex items-center justify-between text-sm text-gray-600 mb-4">
+                  <div className="flex gap-4">
+                    <span className="flex items-center gap-1"><Heart className="w-4 h-4" /> {generatedImage ? '1.2k' : 0}</span>
+                    <span className="flex items-center gap-1"><MessageCircle className="w-4 h-4" /> {generatedImage ? 89 : 0}</span>
+                    <span className="flex items-center gap-1"><Eye className="w-4 h-4" /> {generatedImage ? '25k' : 0}</span>
+                  </div>
+                  <div className="flex gap-2">
+                    <Button variant="outline" size="sm" disabled={!generatedImage}><Download className="w-4 h-4 mr-1" /> Baixar</Button>
+                    <Button variant="outline" size="sm" disabled={!generatedImage}><Share2 className="w-4 h-4 mr-1" /> Compartilhar</Button>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+            <Card>
+              <CardHeader>
+                <CardTitle>3. Ajustes Finais</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <div className="space-y-4">
+                  <div>
+                    <Label htmlFor="caption">Legenda</Label>
+                    <Textarea
+                      id="caption"
+                      placeholder="Sua legenda gerada por IA aparecerá aqui..."
+                      className="min-h-[100px]"
+                      value={customCaption}
+                      onChange={(e) => setCustomCaption(e.target.value)}
+                      disabled={!generatedImage}
+                    />
+                  </div>
+                  <div>
+                    <Label htmlFor="hashtags">Hashtags</Label>
+                    <Input id="hashtags" placeholder="#marketing #ai #socialmedia" disabled={!generatedImage} />
+                  </div>
+                  <div className="flex items-center space-x-2">
+                    <Checkbox id="schedule" disabled={!generatedImage} />
+                    <Label htmlFor="schedule">Agendar publicação</Label>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+          </div>
+        </div>
       </main>
     </div>
   );
