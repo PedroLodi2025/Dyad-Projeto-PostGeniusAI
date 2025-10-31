@@ -6,95 +6,86 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
 import { 
   Instagram, 
   CheckCircle, 
   XCircle, 
   ArrowLeft,
-  Loader2,
-  Smartphone,
-  Globe,
-  Share2,
-  Heart,
-  MessageCircle,
-  Eye,
-  TrendingUp,
-  Users,
-  Calendar,
-  Clock,
-  AlertCircle
+  AlertCircle,
+  HelpCircle
 } from "lucide-react";
-
-const INSTAGRAM_CLIENT_ID = "SEU_CLIENT_ID_AQUI";
-const INSTAGRAM_REDIRECT_URI = "http://localhost:8080/instagram-connection";
-const INSTAGRAM_SCOPE = "user_profile,user_media";
-
-const getInstagramAuthUrl = () => {
-  const authUrl = `https://api.instagram.com/oauth/authorize?client_id=${INSTAGRAM_CLIENT_ID}&redirect_uri=${INSTAGRAM_REDIRECT_URI}&scope=${INSTAGRAM_SCOPE}&response_type=code`;
-  return authUrl;
-};
 
 export const InstagramConnection = () => {
   const navigate = useNavigate();
-  const [loading, setLoading] = React.useState(false);
+  const [accessToken, setAccessToken] = React.useState("");
   const [connecting, setConnecting] = React.useState(false);
   const [account, setAccount] = React.useState(null);
   const [error, setError] = React.useState(null);
-  const [code, setCode] = React.useState(null);
+  const [instagramConnected, setInstagramConnected] = React.useState(false);
 
   React.useEffect(() => {
-    const urlParams = new URLSearchParams(window.location.search);
-    const authCode = urlParams.get('code');
-    if (authCode) {
-      setCode(authCode);
-      handleInstagramConnection(authCode);
+    // Verifica se já existe uma conexão ativa
+    const connected = localStorage.getItem('instagramConnected') === 'true';
+    const token = localStorage.getItem('instagramAccessToken');
+    const userInfo = localStorage.getItem('instagramUserInfo');
+    
+    if (connected && token && userInfo) {
+      setInstagramConnected(true);
+      setAccount(JSON.parse(userInfo));
     }
   }, []);
 
-  const handleInstagramConnection = async (authCode) => {
+  const handleConnect = async () => {
+    if (!accessToken.trim()) {
+      setError("Por favor, insira um token de acesso válido.");
+      return;
+    }
+
     setConnecting(true);
     setError(null);
     
     try {
-      // Troca o código de autorização por um token de acesso
-      const response = await fetch(`https://api.instagram.com/oauth/access_token`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/x-www-form-urlencoded'
-        },
-        body: new URLSearchParams({
-          client_id: INSTAGRAM_CLIENT_ID,
-          client_secret: 'SEU_CLIENT_SECRET_AQUI',
-          grant_type: 'authorization_code',
-          redirect_uri: INSTAGRAM_REDIRECT_URI,
-          code: authCode
-        })
-      });
-
-      const data = await response.json();
+      // Verifica se o token é válido fazendo uma requisição à API do Instagram
+      const response = await fetch(`https://graph.instagram.com/me?fields=id,username,account_type,media_count&access_token=${accessToken}`);
       
-      if (data.access_token) {
-        // Salva o token de acesso
-        localStorage.setItem('instagramAccessToken', data.access_token);
-        
-        // Obtém informações do usuário
-        const userInfoResponse = await fetch(`https://graph.instagram.com/me?fields=id,username,profile_picture&access_token=${data.access_token}`);
-        const userInfo = await userInfoResponse.json();
-        
-        setAccount(userInfo);
-        localStorage.setItem('instagramConnected', 'true');
-        navigate("/");
+      if (!response.ok) {
+        throw new Error("Token de acesso inválido ou expirado.");
       }
+      
+      const userInfo = await response.json();
+      
+      // Salva as informações no localStorage
+      localStorage.setItem('instagramAccessToken', accessToken);
+      localStorage.setItem('instagramUserInfo', JSON.stringify(userInfo));
+      localStorage.setItem('instagramConnected', 'true');
+      
+      setAccount(userInfo);
+      setInstagramConnected(true);
+      
+      // Redireciona para o dashboard após 2 segundos
+      setTimeout(() => {
+        navigate("/");
+      }, 2000);
     } catch (err) {
-      setError("Falha ao conectar com o Instagram. Verifique suas credenciais e tente novamente.");
+      setError(err.message || "Falha ao conectar com o Instagram. Verifique seu token de acesso.");
     } finally {
       setConnecting(false);
     }
   };
 
-  const connectInstagram = () => {
-    window.location.href = getInstagramAuthUrl();
+  const handleDisconnect = () => {
+    // Remove as informações do localStorage
+    localStorage.removeItem('instagramAccessToken');
+    localStorage.removeItem('instagramUserInfo');
+    localStorage.removeItem('instagramConnected');
+    
+    setAccount(null);
+    setInstagramConnected(false);
+    setAccessToken("");
+  };
+
+  const handleGoToConfig = () => {
+    navigate("/instagram-config");
   };
 
   return (
@@ -139,7 +130,7 @@ export const InstagramConnection = () => {
               </CardDescription>
             </CardHeader>
             <CardContent>
-              {account ? (
+              {instagramConnected && account ? (
                 <div className="flex items-center justify-between p-4 bg-green-50 rounded-lg">
                   <div className="flex items-center gap-3">
                     <CheckCircle className="w-6 h-6 text-green-600" />
@@ -148,6 +139,13 @@ export const InstagramConnection = () => {
                       <p className="text-sm text-green-700">@{account.username}</p>
                     </div>
                   </div>
+                  <Button 
+                    onClick={handleDisconnect}
+                    variant="outline"
+                    className="border-red-600 text-red-600 hover:bg-red-50"
+                  >
+                    Desconectar
+                  </Button>
                 </div>
               ) : (
                 <div className="flex items-center justify-between p-4 bg-red-50 rounded-lg">
@@ -158,32 +156,113 @@ export const InstagramConnection = () => {
                       <p className="text-sm text-red-700">Você precisa conectar sua conta do Instagram para usar todas as funcionalidades</p>
                     </div>
                   </div>
-                  <Button 
-                    onClick={connectInstagram}
-                    disabled={connecting}
-                    className="bg-pink-600 hover:bg-pink-700 text-white"
-                  >
-                    {connecting ? (
-                      <>
-                        <Loader2 className="w-4 h-4 mr-2 animate-spin" />
-                        Conectando...
-                      </>
-                    ) : (
-                      "Conectar Instagram"
-                    )}
-                  </Button>
                 </div>
               )}
             </CardContent>
           </Card>
 
-          {/* Error Message */}
-          {error && (
-            <Card className="mb-8 border-red-200 bg-red-50">
-              <CardContent className="pt-6">
-                <div className="flex items-center gap-2 text-red-700">
-                  <AlertCircle className="w-5 h-5" />
-                  <span className="font-medium">{error}</span>
+          {/* Connection Form */}
+          {!instagramConnected && (
+            <Card>
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2">
+                  <Instagram className="w-5 h-5 text-pink-600" />
+                  Conectar sua Conta do Instagram
+                </CardTitle>
+                <CardDescription>
+                  Insira seu token de acesso do Instagram para conectar sua conta
+                </CardDescription>
+              </CardHeader>
+              <CardContent>
+                <div className="space-y-6">
+                  <div>
+                    <Label htmlFor="accessToken">Token de Acesso do Instagram</Label>
+                    <Input
+                      id="accessToken"
+                      type="password"
+                      value={accessToken}
+                      onChange={(e) => setAccessToken(e.target.value)}
+                      placeholder="Insira seu token de acesso aqui"
+                      className="mt-2"
+                    />
+                    <p className="text-sm text-gray-500 mt-2">
+                      Você pode obter seu token de acesso através do Instagram Basic Display API.
+                    </p>
+                  </div>
+
+                  {error && (
+                    <div className="flex items-center gap-2 text-red-700 bg-red-50 p-3 rounded-lg">
+                      <AlertCircle className="w-5 h-5 flex-shrink-0" />
+                      <span className="font-medium">{error}</span>
+                    </div>
+                  )}
+
+                  <div className="flex flex-col sm:flex-row gap-4">
+                    <Button 
+                      onClick={handleConnect}
+                      disabled={connecting || !accessToken.trim()}
+                      className="bg-pink-600 hover:bg-pink-700 text-white flex-1"
+                    >
+                      {connecting ? "Conectando..." : "Conectar Instagram"}
+                    </Button>
+                    
+                    <Button 
+                      onClick={handleGoToConfig}
+                      variant="outline"
+                      className="flex-1"
+                    >
+                      Configurações Avançadas
+                    </Button>
+                  </div>
+
+                  <div className="bg-blue-50 p-4 rounded-lg">
+                    <div className="flex items-start gap-2">
+                      <HelpCircle className="w-5 h-5 text-blue-600 flex-shrink-0 mt-0.5" />
+                      <div>
+                        <h4 className="font-medium text-blue-900">Como obter seu token de acesso?</h4>
+                        <ol className="list-decimal list-inside text-sm text-blue-800 mt-2 space-y-1">
+                          <li>Acesse o <a href="https://developers.facebook.com/" target="_blank" rel="noopener noreferrer" className="underline">Facebook Developers</a></li>
+                          <li>Crie um novo aplicativo ou selecione um existente</li>
+                          <li>Adicione o produto "Instagram Basic Display"</li>
+                          <li>Configure a URL de redirecionamento para: http://localhost:8080/instagram-connection</li>
+                          <li>Gere um token de acesso usando a ferramenta de teste</li>
+                        </ol>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+          )}
+
+          {instagramConnected && account && (
+            <Card>
+              <CardHeader>
+                <CardTitle>Informações da Conta</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                  <div className="bg-gray-50 p-4 rounded-lg">
+                    <p className="text-sm text-gray-500">Nome de Usuário</p>
+                    <p className="font-medium">@{account.username}</p>
+                  </div>
+                  <div className="bg-gray-50 p-4 rounded-lg">
+                    <p className="text-sm text-gray-500">Tipo de Conta</p>
+                    <p className="font-medium">{account.account_type || "Não especificado"}</p>
+                  </div>
+                  <div className="bg-gray-50 p-4 rounded-lg">
+                    <p className="text-sm text-gray-500">Número de Mídias</p>
+                    <p className="font-medium">{account.media_count || 0}</p>
+                  </div>
+                </div>
+                
+                <div className="mt-6 flex justify-end">
+                  <Button 
+                    onClick={() => navigate("/")}
+                    className="bg-purple-600 hover:bg-purple-700 text-white"
+                  >
+                    Ir para o Dashboard
+                  </Button>
                 </div>
               </CardContent>
             </Card>
