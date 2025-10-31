@@ -33,7 +33,8 @@ import {
   Clock,
   RefreshCw
 } from "lucide-react";
-import { generateImage, generateText, generateCarouselImages, PollinationsImageOptions, PollinationsTextOptions } from "@/utils/pollinations";
+import { generateImage, generateCarouselImages, PollinationsImageOptions } from "@/utils/pollinations";
+import { generateContentIdeaWithPerplexity } from "@/utils/perplexity";
 
 interface GeneratedContent {
   id: number;
@@ -117,11 +118,9 @@ export const Studio = () => {
     try {
       const fullPrompt = buildPrompt();
       let images: string[] = [];
-      let text = "";
-      let hashtags = "";
       
+      // Gerar imagens com Pollinations (mantém a geração de imagens)
       if (activeTab === "single") {
-        // Gerar imagem única
         const imageOptions: PollinationsImageOptions = {
           prompt: fullPrompt,
           width: 1080,
@@ -131,24 +130,7 @@ export const Studio = () => {
         const imageUrl = await generateImage(imageOptions);
         images = [imageUrl];
         
-        // Gerar texto descritivo
-        const textOptions: PollinationsTextOptions = {
-          prompt: `Crie uma legenda curta e engajadora no tom ${tone.toLowerCase()} para o público ${audience.toLowerCase()} sobre: "${fullPrompt}"`,
-          max_tokens: 150,
-          temperature: 0.8
-        };
-        text = await generateText(textOptions);
-        
-        // Gerar hashtags
-        const hashtagOptions: PollinationsTextOptions = {
-          prompt: `Gere hashtags relevantes para o conteúdo sobre: "${fullPrompt}"`,
-          max_tokens: 100,
-          temperature: 0.7
-        };
-        hashtags = await generateText(hashtagOptions);
-        
       } else if (activeTab === "carousel") {
-        // Gerar múltiplas imagens para carrossel
         const imageOptions: PollinationsImageOptions = {
           prompt: fullPrompt,
           width: 1080,
@@ -157,24 +139,7 @@ export const Studio = () => {
         };
         images = await generateCarouselImages(imageOptions, 3);
         
-        // Gerar texto para o carrossel
-        const textOptions: PollinationsTextOptions = {
-          prompt: `Crie uma legenda curta e engajadora no tom ${tone.toLowerCase()} para o público ${audience.toLowerCase()} para este carrossel sobre: "${fullPrompt}"`,
-          max_tokens: 200,
-          temperature: 0.8
-        };
-        text = await generateText(textOptions);
-        
-        // Gerar hashtags
-        const hashtagOptions: PollinationsTextOptions = {
-          prompt: `Gere hashtags relevantes para o conteúdo sobre: "${fullPrompt}"`,
-          max_tokens: 100,
-          temperature: 0.7
-        };
-        hashtags = await generateText(hashtagOptions);
-        
       } else if (activeTab === "story") {
-        // Gerar imagens para story
         const imageOptions: PollinationsImageOptions = {
           prompt: fullPrompt,
           width: 1080,
@@ -182,32 +147,24 @@ export const Studio = () => {
           model: "flux"
         };
         images = await generateCarouselImages(imageOptions, 3);
-        
-        // Gerar texto para story
-        const textOptions: PollinationsTextOptions = {
-          prompt: `Crie uma legenda curta e divertida no tom ${tone.toLowerCase()} para o público ${audience.toLowerCase()} para esta story sobre: "${fullPrompt}"`,
-          max_tokens: 100,
-          temperature: 0.9
-        };
-        text = await generateText(textOptions);
-        
-        // Gerar hashtags
-        const hashtagOptions: PollinationsTextOptions = {
-          prompt: `Gere hashtags relevantes para o conteúdo sobre: "${fullPrompt}"`,
-          max_tokens: 100,
-          temperature: 0.7
-        };
-        hashtags = await generateText(hashtagOptions);
       }
-      
+
+      // Gerar conteúdo com Perplexity API
+      const contentIdea = await generateContentIdeaWithPerplexity(
+        prompt,
+        activeTab as "single" | "carousel" | "story",
+        tone,
+        audience
+      );
+
       const newContent: GeneratedContent = {
         id: Date.now(),
         type: activeTab as "single" | "carousel" | "story",
-        title: `Conteúdo ${activeTab === "single" ? "Único" : activeTab === "carousel" ? "de Carrossel" : "de Story"}`,
-        description: prompt,
+        title: contentIdea.title,
+        description: contentIdea.description,
         images,
-        text,
-        hashtags,
+        text: contentIdea.caption,
+        hashtags: contentIdea.hashtags,
         timestamp: new Date().toLocaleString(),
         stats: {
           likes: Math.floor(Math.random() * 1000),
@@ -332,7 +289,7 @@ export const Studio = () => {
         {/* Welcome Section */}
         <div className="mb-8 text-center">
           <h2 className="text-3xl font-bold text-gray-900 mb-2">Crie Conteúdo com IA</h2>
-          <p className="text-gray-600">Transforme suas ideias em posts incríveis para redes sociais usando Pollinations.AI</p>
+          <p className="text-gray-600">Transforme suas ideias em posts incríveis usando Pollinations.AI (imagens) e Perplexity API (textos)</p>
         </div>
 
         {/* Content Type Selection */}
@@ -360,7 +317,7 @@ export const Studio = () => {
                 <CardHeader>
                   <CardTitle className="flex items-center gap-2">
                     <Wand2 className="w-5 h-5 text-purple-600" />
-                    Gerar Conteúdo com IA (Pollinations.AI)
+                    Gerar Conteúdo com IA
                   </CardTitle>
                   <CardDescription>
                     Descreva o que você quer criar e a IA irá gerá-lo para você
@@ -435,7 +392,7 @@ export const Studio = () => {
                     {loading ? (
                       <>
                         <Loader2 className="w-4 h-4 mr-2 animate-spin" />
-                        Gerando com Pollinations.AI...
+                        Gerando com IA...
                       </>
                     ) : (
                       "Gerar Conteúdo"
@@ -523,13 +480,13 @@ export const Studio = () => {
                       
                       {/* Generated Text */}
                       <div className="bg-gray-50 rounded-lg p-4">
-                        <h4 className="font-medium text-gray-900 mb-2">Legenda Gerada:</h4>
+                        <h4 className="font-medium text-gray-900 mb-2">Legenda Gerada (Perplexity API):</h4>
                         <p className="text-sm text-gray-700">{generatedContent.text}</p>
                       </div>
 
                       {/* Generated Hashtags */}
                       <div className="bg-gray-50 rounded-lg p-4">
-                        <h4 className="font-medium text-gray-900 mb-2">Hashtags:</h4>
+                        <h4 className="font-medium text-gray-900 mb-2">Hashtags (Perplexity API):</h4>
                         <p className="text-sm text-gray-700">{generatedContent.hashtags}</p>
                       </div>
                       
@@ -575,7 +532,7 @@ export const Studio = () => {
                     <div className="text-center py-8 text-gray-500">
                       <Sparkles className="w-12 h-12 mx-auto mb-4 text-gray-300" />
                       <p>Nenhum conteúdo gerado ainda</p>
-                      <p className="text-sm text-gray-400">Use a IA Pollinations.AI para criar seu conteúdo</p>
+                      <p className="text-sm text-gray-400">Use a IA para criar seu conteúdo</p>
                     </div>
                   )}
                 </CardContent>
