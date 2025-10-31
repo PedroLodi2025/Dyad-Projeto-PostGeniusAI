@@ -112,7 +112,7 @@ export const Dashboard = () => {
               <CardDescription>Crie posts incríveis com a ajuda da nossa IA.</CardDescription>
             </CardHeader>
             <CardContent>
-              <Button className="w-full" onClick={() => alert("Por favor, conecte o Instagram primeiro.")}>
+              <Button className="w-full" onClick={() => handleNavigation("/create-post")}>
                 <Sparkles className="w-4 h-4 mr-2" />
                 Criar Novo Post
               </Button>

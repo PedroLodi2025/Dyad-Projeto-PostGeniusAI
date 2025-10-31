@@ -11,6 +11,8 @@ import Analytics from "./pages/Analytics";
 import InstagramConnection from "./pages/InstagramConnection";
 import InstagramConfig from "./pages/InstagramConfig";
 import NotFound from "./pages/NotFound";
+import CreatePost from "./pages/CreatePost";
+import { Toaster } from "@/components/ui/sonner";
 
 const supabase = createClient();
 
@@ -26,9 +28,11 @@ const App = () => (
         <Route path="/analytics" element={<Analytics />} />
         <Route path="/instagram-connection" element={<InstagramConnection />} />
         <Route path="/instagram-config" element={<InstagramConfig />} />
+        <Route path="/create-post" element={<CreatePost />} />
         <Route path="/" element={<Dashboard />} />
         <Route path="*" element={<NotFound />} />
       </Routes>
+      <Toaster />
     </BrowserRouter>
   </SessionContextProvider>
 );
