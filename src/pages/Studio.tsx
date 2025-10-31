@@ -59,7 +59,6 @@ export const Studio = () => {
   const [visualStyle, setVisualStyle] = React.useState("Fotografia realista");
   const [loading, setLoading] = React.useState(false);
   const [generatedContent, setGeneratedContent] = React.useState<GeneratedContent | null>(null);
-  const [carouselImages, setCarouselImages] = React.useState<string[]>([]);
   const [activeTab, setActiveTab] = React.useState("single");
 
   const toneOptions = ["Profissional", "Casual", "Educativo", "Inspirador"];
@@ -110,7 +109,10 @@ export const Studio = () => {
   };
 
   const generateContent = async () => {
-    if (!prompt.trim()) return;
+    if (!prompt.trim()) {
+      alert("Por favor, preencha o tema do conteúdo antes de gerar.");
+      return;
+    }
     
     setLoading(true);
     
@@ -217,7 +219,6 @@ export const Studio = () => {
       };
       
       setGeneratedContent(newContent);
-      setCarouselImages(images);
       
     } catch (error) {
       console.error('Error generating content:', error);
@@ -488,36 +489,40 @@ export const Studio = () => {
                       )}
                       
                       {generatedContent.type === "carousel" && (
-                        <div className="space-y-2">
-                          {generatedContent.images.map((image, index) => (
-                            <div key={index} className="rounded-lg overflow-hidden">
-                              <img 
-                                src={image} 
-                                alt={`Slide ${index + 1}`}
-                                className="w-full h-48 object-cover"
-                              />
-                              <div className="p-2 text-center text-sm text-gray-600">
-                                Slide {index + 1}
+                        <div className="space-y-4">
+                          <div className="grid grid-cols-3 gap-2">
+                            {generatedContent.images.map((image, index) => (
+                              <div key={index} className="rounded-lg overflow-hidden">
+                                <img 
+                                  src={image} 
+                                  alt={`Slide ${index + 1}`}
+                                  className="w-full h-32 object-cover"
+                                />
                               </div>
-                            </div>
-                          ))}
+                            ))}
+                          </div>
+                          <div className="text-center text-sm text-gray-600">
+                            Carrossel com {generatedContent.images.length} imagens
+                          </div>
                         </div>
                       )}
                       
                       {generatedContent.type === "story" && (
-                        <div className="space-y-2">
-                          {generatedContent.images.map((image, index) => (
-                            <div key={index} className="rounded-lg overflow-hidden">
-                              <img 
-                                src={image} 
-                                alt={`Story ${index + 1}`}
-                                className="w-full h-64 object-cover"
-                              />
-                              <div className="p-2 text-center text-sm text-gray-600">
-                                Story {index + 1}
+                        <div className="space-y-4">
+                          <div className="grid grid-cols-3 gap-2">
+                            {generatedContent.images.map((image, index) => (
+                              <div key={index} className="rounded-lg overflow-hidden">
+                                <img 
+                                  src={image} 
+                                  alt={`Story ${index + 1}`}
+                                  className="w-full h-32 object-cover"
+                                />
                               </div>
-                            </div>
-                          ))}
+                            ))}
+                          </div>
+                          <div className="text-center text-sm text-gray-600">
+                            Story com {generatedContent.images.length} imagens
+                          </div>
                         </div>
                       )}
                       
@@ -617,7 +622,7 @@ export const Studio = () => {
                       variant="outline" 
                       className="flex items-center gap-2"
                       onClick={handleGenerateAgain}
-                      disabled={!generatedContent}
+                      disabled={!generatedContent || !prompt.trim()}
                     >
                       <RefreshCw className="w-4 h-4" />
                       Gerar Novamente
