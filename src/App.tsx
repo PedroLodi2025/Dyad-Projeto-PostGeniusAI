@@ -11,6 +11,7 @@ import Templates from "./pages/Templates";
 import Schedule from "./pages/Schedule";
 import Analytics from "./pages/Analytics";
 import InstagramConnection from "./pages/InstagramConnection";
+import InstagramConfig from "./pages/InstagramConfig";
 import NotFound from "./pages/NotFound";
 
 const supabase = createClient();
@@ -28,6 +29,7 @@ const App = () => (
         <Route path="/analytics" element={<Analytics />} />
         <Route path="/create-post" element={<CreatePostWrapper />} />
         <Route path="/instagram-connection" element={<InstagramConnection />} />
+        <Route path="/instagram-config" element={<InstagramConfig />} />
         <Route path="/" element={<Dashboard />} />
         <Route path="*" element={<NotFound />} />
       </Routes>
