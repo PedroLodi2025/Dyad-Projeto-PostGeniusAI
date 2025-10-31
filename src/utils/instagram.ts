@@ -35,7 +35,7 @@ const handleResponse = async (response: Response) => {
 // Function to get user profile
 export const getInstagramProfile = async () => {
   const { accessToken, instagramId } = getInstagramCredentials();
-  const url = `${INSTAGRAM_ENDPOINTS.baseUrl}/${instagramId}?fields=id,username,account_type,media_count&access_token=${accessToken}`;
+  const url = `${INSTAGRAM_ENDPOINTS.baseUrl}/${instagramId}?fields=id,username,media_count,followers_count&access_token=${accessToken}`;
   const response = await fetch(url);
   return await handleResponse(response);
 };

@@ -193,8 +193,8 @@ export const InstagramConnection = () => {
                       <p className="text-sm text-gray-600">Publicações</p>
                     </div>
                     <div className="bg-gray-50 p-3 rounded-lg text-center">
-                      <p className="text-2xl font-bold text-pink-600">{account.account_type || "Conta"}</p>
-                      <p className="text-sm text-gray-600">Tipo</p>
+                      <p className="text-2xl font-bold text-pink-600">{account.followers_count || 0}</p>
+                      <p className="text-sm text-gray-600">Seguidores</p>
                     </div>
                   </div>
                 </CardContent>
