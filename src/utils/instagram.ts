@@ -32,18 +32,36 @@ const handleResponse = async (response: Response) => {
   return response.json();
 };
 
+// Internal helper to get the correct Instagram Business Account ID from a Page ID
+const getInstagramBusinessAccountId = async (accessToken: string, pageId: string): Promise<string> => {
+  const pageInfoUrl = `${INSTAGRAM_ENDPOINTS.baseUrl}/${pageId}?fields=instagram_business_account&access_token=${accessToken}`;
+  const pageInfoResponse = await fetch(pageInfoUrl);
+  const pageInfoData = await handleResponse(pageInfoResponse);
+
+  if (!pageInfoData.instagram_business_account || !pageInfoData.instagram_business_account.id) {
+    throw new Error("Esta página do Facebook não está conectada a uma conta empresarial do Instagram. Verifique as configurações no Gerenciador de Negócios do Facebook.");
+  }
+
+  return pageInfoData.instagram_business_account.id;
+};
+
+
 // Function to get user profile
 export const getInstagramProfile = async () => {
-  const { accessToken, instagramId } = getInstagramCredentials();
-  const url = `${INSTAGRAM_ENDPOINTS.baseUrl}/${instagramId}?fields=id,username,media_count&access_token=${accessToken}`;
+  const { accessToken, instagramId: pageId } = getInstagramCredentials();
+  const instagramBusinessAccountId = await getInstagramBusinessAccountId(accessToken, pageId);
+  
+  const url = `${INSTAGRAM_ENDPOINTS.baseUrl}/${instagramBusinessAccountId}?fields=id,username,media_count&access_token=${accessToken}`;
   const response = await fetch(url);
   return await handleResponse(response);
 };
 
 // Function to get user media
 export const getInstagramMedia = async (limit = 10) => {
-  const { accessToken, instagramId } = getInstagramCredentials();
-  const url = `${INSTAGRAM_ENDPOINTS.baseUrl}/${instagramId}/media?fields=id,caption,media_type,media_url,permalink,timestamp&limit=${limit}&access_token=${accessToken}`;
+  const { accessToken, instagramId: pageId } = getInstagramCredentials();
+  const instagramBusinessAccountId = await getInstagramBusinessAccountId(accessToken, pageId);
+
+  const url = `${INSTAGRAM_ENDPOINTS.baseUrl}/${instagramBusinessAccountId}/media?fields=id,caption,media_type,media_url,permalink,timestamp&limit=${limit}&access_token=${accessToken}`;
   const response = await fetch(url);
   const data = await handleResponse(response);
   return data.data;
@@ -51,8 +69,10 @@ export const getInstagramMedia = async (limit = 10) => {
 
 // Function to create media container for a single image
 export const createMediaContainer = async (mediaUrl: string, caption: string) => {
-  const { accessToken, instagramId } = getInstagramCredentials();
-  const url = `${INSTAGRAM_ENDPOINTS.baseUrl}/${instagramId}/media`;
+  const { accessToken, instagramId: pageId } = getInstagramCredentials();
+  const instagramBusinessAccountId = await getInstagramBusinessAccountId(accessToken, pageId);
+
+  const url = `${INSTAGRAM_ENDPOINTS.baseUrl}/${instagramBusinessAccountId}/media`;
   const params = new URLSearchParams({
     image_url: mediaUrl,
     caption: caption,
@@ -66,8 +86,10 @@ export const createMediaContainer = async (mediaUrl: string, caption: string) =>
 
 // Function to publish media
 export const publishMedia = async (creationId: string) => {
-  const { accessToken, instagramId } = getInstagramCredentials();
-  const url = `${INSTAGRAM_ENDPOINTS.baseUrl}/${instagramId}/media_publish`;
+  const { accessToken, instagramId: pageId } = getInstagramCredentials();
+  const instagramBusinessAccountId = await getInstagramBusinessAccountId(accessToken, pageId);
+
+  const url = `${INSTAGRAM_ENDPOINTS.baseUrl}/${instagramBusinessAccountId}/media_publish`;
   const params = new URLSearchParams({
     creation_id: creationId,
     access_token: accessToken
