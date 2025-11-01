@@ -69,7 +69,7 @@ const CreatePost = () => {
 
       const [images, caption] = await Promise.all([
         generateCarouselImages(imageOptions, imageCount),
-        generateText({ prompt: `Escreva uma legenda para um post no Instagram sobre: ${prompt}` }),
+        generateText({ prompt: prompt }),
       ]);
 
       if (images.length === 0) {
