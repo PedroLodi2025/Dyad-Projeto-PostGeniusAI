@@ -9,7 +9,6 @@ import { Label } from "@/components/ui/label";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Input } from "@/components/ui/input";
 import { Checkbox } from "@/components/ui/checkbox";
-import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious } from "@/components/ui/carousel";
 import {
   Sparkles,
   ArrowLeft,
@@ -24,6 +23,8 @@ import {
   Heart,
   MessageCircle,
   Eye,
+  ChevronLeft,
+  ChevronRight,
 } from "lucide-react";
 import { generateCarouselImages, generateText } from "@/utils/pollinations";
 import { showSuccess, showError, showLoading, dismissToast } from "@/utils/toast";
@@ -42,6 +43,7 @@ const CreatePost = () => {
   const [activeTab, setActiveTab] = React.useState<ContentType>("post");
   const [prompt, setPrompt] = React.useState("");
   const [generatedImages, setGeneratedImages] = React.useState<string[]>([]);
+  const [currentImageIndex, setCurrentImageIndex] = React.useState(0);
   const [isLoading, setIsLoading] = React.useState(false);
   const [customCaption, setCustomCaption] = React.useState("");
 
@@ -75,6 +77,7 @@ const CreatePost = () => {
       }
 
       setGeneratedImages(images);
+      setCurrentImageIndex(0);
       setCustomCaption(caption);
       showSuccess("Conteúdo gerado com sucesso!");
     } catch (error: any) {
@@ -117,21 +120,43 @@ const CreatePost = () => {
     if (generatedImages.length === 0) {
       return <p className="text-gray-500">Sua prévia aparecerá aqui</p>;
     }
-    if (generatedImages.length === 1) {
-      return <img src={generatedImages[0]} alt="Prévia" className="w-full h-full object-cover" />;
-    }
+
+    const handlePrev = () => {
+      setCurrentImageIndex((prev) => (prev === 0 ? generatedImages.length - 1 : prev - 1));
+    };
+
+    const handleNext = () => {
+      setCurrentImageIndex((prev) => (prev === generatedImages.length - 1 ? 0 : prev + 1));
+    };
+
     return (
-      <Carousel className="w-full h-full">
-        <CarouselContent>
-          {generatedImages.map((src, index) => (
-            <CarouselItem key={index}>
-              <img src={src} alt={`Prévia ${index + 1}`} className="w-full h-full object-cover" />
-            </CarouselItem>
-          ))}
-        </CarouselContent>
-        <CarouselPrevious />
-        <CarouselNext />
-      </Carousel>
+      <div className="relative w-full h-full bg-black">
+        <img
+          src={generatedImages[currentImageIndex]}
+          alt={`Prévia ${currentImageIndex + 1}`}
+          className="w-full h-full object-contain"
+        />
+        {generatedImages.length > 1 && (
+          <>
+            <Button
+              onClick={handlePrev}
+              variant="secondary"
+              size="icon"
+              className="absolute left-2 top-1/2 -translate-y-1/2 h-8 w-8 rounded-full"
+            >
+              <ChevronLeft className="w-4 h-4" />
+            </Button>
+            <Button
+              onClick={handleNext}
+              variant="secondary"
+              size="icon"
+              className="absolute right-2 top-1/2 -translate-y-1/2 h-8 w-8 rounded-full"
+            >
+              <ChevronRight className="w-4 h-4" />
+            </Button>
+          </>
+        )}
+      </div>
     );
   };
 
