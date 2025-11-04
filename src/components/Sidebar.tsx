@@ -21,7 +21,11 @@ export const Sidebar = () => {
     <aside className="hidden md:flex md:w-64 md:flex-col md:fixed md:inset-y-0 z-50">
       <div className="flex flex-col h-full border-r bg-sidebar">
         <div className="flex items-center h-16 px-4 border-b">
-          <span className="font-bold text-xl text-foreground">PostGeniusAI</span>
+          <img 
+            src="https://i.imgur.com/njPB1OC.png" 
+            alt="PostGeniusAI Logo" 
+            className="w-8 h-8 object-contain"
+          />
         </div>
         <div className="flex-1 overflow-y-auto py-4">
           <nav className="space-y-1 px-2">
