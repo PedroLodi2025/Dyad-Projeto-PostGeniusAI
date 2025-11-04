@@ -10,7 +10,7 @@ const SIDEBAR_ITEMS = [
   { id: 2, label: "Estúdio Criativo", icon: Sparkles, path: "/create-post" },
   { id: 3, label: "Calendário", icon: Calendar, path: "/schedule" },
   { id: 4, label: "Métricas", icon: BarChart3, path: "/analytics" },
-  { id: 5, label: "Configurações", icon: Settings, path: "/settings" },
+  {id: 5, label: "Configurações", icon: Settings, path: "/settings" },
 ];
 
 export const Sidebar = () => {
@@ -24,7 +24,7 @@ export const Sidebar = () => {
           <img 
             src="https://i.imgur.com/njPB1OC.png" 
             alt="PostGeniusAI Logo" 
-            className="w-8 h-8 object-contain"
+            className="w-24 h-24 object-contain"
           />
         </div>
         <div className="flex-1 overflow-y-auto py-4">
