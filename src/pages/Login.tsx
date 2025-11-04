@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { AlertCircle, Check, Eye, EyeOff } from "lucide-react";
+import { AlertCircle, Eye, EyeOff } from "lucide-react";
 import { showSuccess, showError } from "@/utils/toast";
 import { createClient } from "@/utils/supabase/client";
 
@@ -51,19 +51,19 @@ const Login = () => {
       <Card className="w-full max-w-md">
         <CardHeader className="text-center">
           <div className="flex justify-center mb-4">
-            <div className="w-12 h-12 bg-gradient-to-r from-purple-600 to-pink-600 rounded-full flex items-center justify-center">
-              <span className="text-white font-bold text-xl">PG</span>
+            <div className="w-16 h-16 bg-gradient-to-r from-purple-600 to-pink-600 rounded-full flex items-center justify-center">
+              <span className="text-white font-bold text-2xl">PG</span>
             </div>
           </div>
-          <CardTitle className="text-2xl font-bold">PostGeniusAI</CardTitle>
-          <CardDescription>
+          <CardTitle className="text-3xl font-bold">PostGeniusAI</CardTitle>
+          <CardDescription className="text-base">
             Entre na sua conta para acessar o painel de controle
           </CardDescription>
         </CardHeader>
         <CardContent>
-          <form onSubmit={handleSubmit} className="space-y-4">
+          <form onSubmit={handleSubmit} className="space-y-6">
             <div>
-              <Label htmlFor="email">Email</Label>
+              <Label htmlFor="email" className="text-sm font-medium">Email</Label>
               <Input
                 id="email"
                 type="email"
@@ -72,11 +72,12 @@ const Login = () => {
                 placeholder="seu@email.com"
                 required
                 disabled={loading}
+                className="mt-1"
               />
             </div>
             <div>
-              <Label htmlFor="password">Senha</Label>
-              <div className="relative">
+              <Label htmlFor="password" className="text-sm font-medium">Senha</Label>
+              <div className="relative mt-1">
                 <Input
                   id="password"
                   type={showPassword ? "text" : "password"}
@@ -105,7 +106,11 @@ const Login = () => {
                 <span className="text-sm">{error}</span>
               </div>
             )}
-            <Button type="submit" className="w-full bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700" disabled={loading}>
+            <Button 
+              type="submit" 
+              className="w-full bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700 text-white font-medium py-3 text-base"
+              disabled={loading}
+            >
               {loading ? "Entrando..." : "Entrar"}
             </Button>
           </form>
