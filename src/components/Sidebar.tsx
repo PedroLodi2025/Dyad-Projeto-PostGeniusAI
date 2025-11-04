@@ -6,13 +6,11 @@ import { useLocation } from "react-router-dom";
 import { LayoutDashboard, User, Settings, Image, Calendar, BarChart3, Sparkles } from "lucide-react";
 
 const SIDEBAR_ITEMS = [
-  { id: 1, label: "Dashboard", icon: LayoutDashboard, path: "/dashboard" },
+  { id: 1, label: "Painel de Controle", icon: LayoutDashboard, path: "/dashboard" },
   { id: 2, label: "Estúdio Criativo", icon: Sparkles, path: "/create-post" },
-  { id: 3, label: "Agendamento", icon: Calendar, path: "/schedule" },
-  { id: 4, label: "Modelos", icon: Image, path: "/templates" },
-  { id: 5, label: "Análises", icon: BarChart3, path: "/analytics" },
-  { id: 6, label: "Perfil", icon: User, path: "/profile" },
-  { id: 7, label: "Configurações", icon: Settings, path: "/settings" },
+  { id: 3, label: "Calendário", icon: Calendar, path: "/schedule" },
+  { id: 4, label: "Métricas", icon: BarChart3, path: "/analytics" },
+  { id: 5, label: "Configurações", icon: Settings, path: "/settings" },
 ];
 
 export const Sidebar = () => {
