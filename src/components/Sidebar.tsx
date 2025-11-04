@@ -3,12 +3,12 @@
 import * as React from "react";
 import { SidebarItem } from "@/components/ui/sidebar-item";
 import { useLocation } from "react-router-dom";
-import { User } from "lucide-react";
+import { LayoutDashboard, User, Settings } from "lucide-react";
 
 const SIDEBAR_ITEMS = [
-  { id: 1, label: "Dashboard", icon: "LayoutDashboard", path: "/" },
-  { id: 2, label: "Profile", icon: "User", path: "/profile" },
-  { id: 3, label: "Settings", icon: "Settings", path: "/settings" },
+  { id: 1, label: "Dashboard", icon: LayoutDashboard, path: "/" },
+  { id: 2, label: "Profile", icon: User, path: "/profile" },
+  { id: 3, label: "Settings", icon: Settings, path: "/settings" },
 ];
 
 export const Sidebar = () => {
