@@ -135,9 +135,11 @@ const Login = () => {
       <Card className="w-full max-w-md relative z-10">
         <CardHeader className="text-center">
           <div className="flex justify-center mb-4">
-            <div className="w-16 h-16 bg-gradient-to-r from-purple-600 to-pink-600 rounded-full flex items-center justify-center">
-              <span className="text-white font-bold text-2xl">PG</span>
-            </div>
+            <img 
+              src="https://i.imgur.com/njPB1OC.png" 
+              alt="PostGeniusAI Logo" 
+              className="w-20 h-20 object-contain"
+            />
           </div>
           <CardTitle className="text-3xl font-bold">
             {isSignUp ? "Criar Conta" : "PostGeniusAI"}
