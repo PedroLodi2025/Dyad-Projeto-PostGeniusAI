@@ -138,7 +138,7 @@ const Login = () => {
             <img 
               src="https://i.imgur.com/njPB1OC.png" 
               alt="PostGeniusAI Logo" 
-              className="w-20 h-20 object-contain"
+              className="w-60 h-60 object-contain"
             />
           </div>
           <CardTitle className="text-3xl font-bold">
