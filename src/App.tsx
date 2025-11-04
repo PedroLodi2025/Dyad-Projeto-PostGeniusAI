@@ -21,6 +21,7 @@ const App = () => (
     <BrowserRouter>
       <Routes>
         <Route path="/login" element={<Login />} />
+        <Route path="/dashboard" element={<Dashboard />} />
         <Route path="/profile" element={<Profile />} />
         <Route path="/settings" element={<Settings />} />
         <Route path="/templates" element={<Templates />} />
@@ -29,7 +30,7 @@ const App = () => (
         <Route path="/instagram-connection" element={<InstagramConnection />} />
         <Route path="/instagram-config" element={<InstagramConfig />} />
         <Route path="/create-post" element={<CreatePost />} />
-        <Route path="/" element={<Dashboard />} />
+        <Route path="/" element={<Login />} />
         <Route path="*" element={<NotFound />} />
       </Routes>
       <Toaster />

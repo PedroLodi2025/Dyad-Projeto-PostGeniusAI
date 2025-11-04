@@ -9,13 +9,17 @@ interface SidebarItemProps {
   label: string;
   isActive?: boolean;
   path: string;
-  onClick?: () => void;
 }
 
-export const SidebarItem = ({ icon: Icon, label, isActive, path, onClick }: SidebarItemProps) => {
+export const SidebarItem = ({ icon: Icon, label, isActive, path }: SidebarItemProps) => {
+  const navigate = (e: React.MouseEvent) => {
+    e.preventDefault();
+    window.location.href = path;
+  };
+
   return (
     <button
-      onClick={onClick}
+      onClick={navigate}
       className={cn(
         "flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium transition-colors",
         "hover:bg-accent hover:text-accent-foreground",
