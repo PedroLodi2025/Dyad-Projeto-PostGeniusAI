@@ -141,9 +141,6 @@ const Login = () => {
               className="w-60 h-60 object-contain"
             />
           </div>
-          <CardTitle className="text-3xl font-bold">
-            {isSignUp ? "Criar Conta" : "PostGeniusAI"}
-          </CardTitle>
           <CardDescription className="text-base">
             {isSignUp 
               ? "Crie sua conta para começar a usar nossa plataforma" 
