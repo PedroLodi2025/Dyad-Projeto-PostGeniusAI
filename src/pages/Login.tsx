@@ -134,7 +134,7 @@ const Login = () => {
       <div className="absolute inset-0 bg-black/50"></div>
       <Card className="w-full max-w-md relative z-10">
         <CardHeader className="text-center">
-          <div className="flex justify-center mb-4">
+          <div className="flex justify-center mb-2">
             <img 
               src="https://i.imgur.com/njPB1OC.png" 
               alt="PostGeniusAI Logo" 
