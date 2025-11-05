@@ -17,7 +17,11 @@ import {
   User,
   AlertCircle,
   CheckCircle,
-  Instagram
+  Instagram,
+  Clock,
+  Heart,
+  MessageCircle,
+  Eye
 } from "lucide-react";
 
 export const Dashboard = () => {
@@ -44,6 +48,23 @@ export const Dashboard = () => {
     }
   };
 
+  // Dados mock para posts upados
+  const uploadedPosts = [
+    { id: 1, title: "Lançamento do novo produto", date: "2024-01-15", time: "09:00", status: "Publicado", image: "https://picsum.photos/seed/post1/100/100" },
+    { id: 2, title: "Dica de marketing digital", date: "2024-01-14", time: "14:30", status: "Publicado", image: "https://picsum.photos/seed/post2/100/100" },
+    { id: 3, title: "Behind the scenes", date: "2024-01-13", time: "16:45", status: "Publicado", image: "https://picsum.photos/seed/post3/100/100" },
+    { id: 4, title: "Tutorial rápido", date: "2024-01-12", time: "11:20", status: "Publicado", image: "https://picsum.photos/seed/post4/100/100" },
+  ];
+
+  // Dados mock para últimos posts do perfil
+  const recentPosts = [
+    { id: 1, content: "Novo produto disponível! 🚀", likes: 1250, comments: 89, date: "2 horas atrás", image: "https://picsum.photos/seed/recent1/150/150" },
+    { id: 2, content: "Dica do dia: marketing digital", likes: 980, comments: 45, date: "5 horas atrás", image: "https://picsum.photos/seed/recent2/150/150" },
+    { id: 3, content: "Agradecemos a comunidade! ❤️", likes: 2100, comments: 156, date: "1 dia atrás", image: "https://picsum.photos/seed/recent3/150/150" },
+    { id: 4, content: "Novo tutorial disponível", likes: 750, comments: 32, date: "2 dias atrás", image: "https://picsum.photos/seed/recent4/150/150" },
+    { id: 5, content: "Promoção relâmpago! ⚡", likes: 3200, comments: 234, date: "3 dias atrás", image: "https://picsum.photos/seed/recent5/150/150" },
+  ];
+
   return (
     <div className="min-h-screen bg-gray-50 flex">
       {/* Sidebar */}
@@ -54,11 +75,14 @@ export const Dashboard = () => {
         {/* Header */}
         <header className="bg-white border-b border-gray-200 px-8 py-4 flex items-center justify-between">
           <div className="flex items-center space-x-4">
-            <Sparkles className="w-8 h-8 text-purple-600" />
-            <h1 className="text-2xl font-bold text-gray-900">PostGeniusAI</h1>
+            <h1 className="text-2xl font-bold text-gray-900">Painel de Controle</h1>
           </div>
           
           <div className="flex items-center space-x-4">
+            <Button onClick={() => handleNavigation("/create-post")} className="bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700">
+              <Sparkles className="w-4 h-4 mr-2" />
+              Criar Novo Post
+            </Button>
             <Button variant="ghost" size="icon">
               <Settings className="w-5 h-5" />
             </Button>
@@ -93,7 +117,7 @@ export const Dashboard = () => {
             </CardContent>
           </Card>
 
-          {/* Stats Section */}
+          {/* Stats Section - Primeira Linha */}
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
             {stats.map((stat, index) => (
               <Card key={index}>
@@ -110,60 +134,94 @@ export const Dashboard = () => {
             ))}
           </div>
 
-          {/* Actions Grid */}
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-            <Card className="hover:shadow-lg transition-shadow">
-              <CardHeader>
-                <CardTitle>Estúdio Criativo</CardTitle>
-                <CardDescription>Crie posts incríveis com a ajuda da nossa IA.</CardDescription>
-              </CardHeader>
-              <CardContent>
-                <Button className="w-full" onClick={() => handleNavigation("/create-post")}>
-                  <Sparkles className="w-4 h-4 mr-2" />
-                  Criar Novo Post
-                </Button>
-              </CardContent>
-            </Card>
+          {/* Calendário de Posts Upados - Segunda Linha */}
+          <Card className="mb-8">
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <Calendar className="w-5 h-5 text-blue-600" />
+                Calendário de Posts Upados
+              </CardTitle>
+              <CardDescription>
+                Últimos posts criados e publicados no Instagram
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              <div className="space-y-4">
+                {uploadedPosts.map((post) => (
+                  <div key={post.id} className="flex items-center justify-between p-4 border rounded-lg hover:bg-gray-50">
+                    <div className="flex items-center gap-4">
+                      <img 
+                        src={post.image} 
+                        alt={post.title} 
+                        className="w-16 h-16 rounded-lg object-cover"
+                      />
+                      <div>
+                        <h4 className="font-medium text-gray-900">{post.title}</h4>
+                        <div className="flex items-center gap-4 text-sm text-gray-500">
+                          <span className="flex items-center gap-1">
+                            <Calendar className="w-4 h-4" />
+                            {post.date}
+                          </span>
+                          <span className="flex items-center gap-1">
+                            <Clock className="w-4 h-4" />
+                            {post.time}
+                          </span>
+                        </div>
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <span className="px-3 py-1 bg-green-100 text-green-800 text-sm rounded-full">
+                        {post.status}
+                      </span>
+                      <Button variant="outline" size="sm">
+                        Ver no Instagram
+                      </Button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </CardContent>
+          </Card>
 
-            <Card className="hover:shadow-lg transition-shadow">
-              <CardHeader>
-                <CardTitle>Agendamento</CardTitle>
-                <CardDescription>Planeje sua estratégia de conteúdo com antecedência.</CardDescription>
-              </CardHeader>
-              <CardContent>
-                <Button className="w-full" variant="outline" onClick={() => handleNavigation("/schedule")}>
-                  <Calendar className="w-4 h-4 mr-2" />
-                  Ver Agendamento
-                </Button>
-              </CardContent>
-            </Card>
-
-            <Card className="hover:shadow-lg transition-shadow">
-              <CardHeader>
-                <CardTitle>Análise de Performance</CardTitle>
-                <CardDescription>Veja as métricas e o desempenho dos seus posts.</CardDescription>
-              </CardHeader>
-              <CardContent>
-                <Button className="w-full" variant="outline" onClick={() => handleNavigation("/analytics")}>
-                  <BarChart3 className="w-4 h-4 mr-2" />
-                  Ver Análises
-                </Button>
-              </CardContent>
-            </Card>
-
-            <Card className="hover:shadow-lg transition-shadow">
-              <CardHeader>
-                <CardTitle>Modelos</CardTitle>
-                <CardDescription>Escolha entre centenas de templates profissionais.</CardDescription>
-              </CardHeader>
-              <CardContent>
-                <Button className="w-full" variant="outline" onClick={() => handleNavigation("/templates")}>
-                  <Image className="w-4 h-4 mr-2" />
-                  Ver Modelos
-                </Button>
-              </CardContent>
-            </Card>
-          </div>
+          {/* Seus últimos Posts - Terceira Linha */}
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <Image className="w-5 h-5 text-purple-600" />
+                Seus últimos Posts
+              </CardTitle>
+              <CardDescription>
+                Posts mais recentes publicados em seu perfil do Instagram
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4">
+                {recentPosts.map((post) => (
+                  <div key={post.id} className="border rounded-lg overflow-hidden hover:shadow-lg transition-shadow">
+                    <img 
+                      src={post.image} 
+                      alt="Post" 
+                      className="w-full h-32 object-cover"
+                    />
+                    <div className="p-3">
+                      <p className="text-sm font-medium text-gray-900 mb-2 line-clamp-2">{post.content}</p>
+                      <div className="flex items-center justify-between text-xs text-gray-500 mb-2">
+                        <span className="flex items-center gap-1">
+                          <Heart className="w-3 h-3" />
+                          {post.likes}
+                        </span>
+                        <span className="flex items-center gap-1">
+                          <MessageCircle className="w-3 h-3" />
+                          {post.comments}
+                        </span>
+                      </div>
+                      <p className="text-xs text-gray-400">{post.date}</p>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </CardContent>
+          </Card>
         </main>
       </div>
     </div>
