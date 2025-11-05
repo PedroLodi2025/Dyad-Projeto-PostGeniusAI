@@ -132,7 +132,7 @@ const Login = () => {
       }}
     >
       <div className="absolute inset-0 bg-black/50"></div>
-      <Card className="w-full max-w-md relative z-10 bg-white/90 backdrop-blur-sm">
+      <Card className="w-full max-w-md relative z-10 bg-white/80 backdrop-blur-sm">
         <CardHeader className="text-center">
           <div className="flex justify-center mb-2">
             <img 
