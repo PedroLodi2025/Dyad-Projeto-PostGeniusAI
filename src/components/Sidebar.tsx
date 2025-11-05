@@ -10,7 +10,7 @@ const SIDEBAR_ITEMS = [
   { id: 2, label: "Estúdio Criativo", icon: Sparkles, path: "/create-post" },
   { id: 3, label: "Calendário", icon: Calendar, path: "/schedule" },
   { id: 4, label: "Métricas", icon: BarChart3, path: "/analytics" },
-  {id: 5, label: "Configurações", icon: Settings, path: "/settings" },
+  { id: 5, label: "Configurações", icon: Settings, path: "/settings" },
 ];
 
 export const Sidebar = () => {
@@ -20,11 +20,11 @@ export const Sidebar = () => {
   return (
     <aside className="hidden md:flex md:w-64 md:flex-col md:fixed md:inset-y-0 z-50">
       <div className="flex flex-col h-full border-r bg-sidebar">
-        <div className="flex items-center h-16 px-4 border-b">
+        <div className="flex items-center justify-center h-24 px-4 border-b">
           <img 
             src="https://i.imgur.com/njPB1OC.png" 
             alt="PostGeniusAI Logo" 
-            className="w-24 h-24 object-contain"
+            className="w-48 h-48 object-contain"
           />
         </div>
         <div className="flex-1 overflow-y-auto py-4">
