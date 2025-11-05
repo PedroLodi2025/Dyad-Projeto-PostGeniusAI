@@ -1,7 +1,8 @@
-// Instagram App configuration
+// Instagram App configuration from environment variables
 export const INSTAGRAM_APP_CONFIG = {
-  appId: "1562002425227231",
-  appSecret: "aa25d0af83007d89c332ff34600e00d5",
+  appId: import.meta.env.VITE_INSTAGRAM_APP_ID,
+  accessToken: import.meta.env.VITE_INSTAGRAM_ACCESS_TOKEN,
+  businessId: import.meta.env.VITE_INSTAGRAM_BUSINESS_ID,
 };
 
 // Instagram Graph API endpoints
@@ -10,16 +11,15 @@ export const INSTAGRAM_ENDPOINTS = {
   baseUrl: `https://graph.facebook.com/${API_VERSION}`
 };
 
-// Function to get credentials from localStorage
+// Function to get credentials from environment variables
 export const getInstagramCredentials = () => {
-  const accessToken = localStorage.getItem('instagramAccessToken');
-  const instagramId = localStorage.getItem('instagramBusinessId');
+  const { accessToken, businessId } = INSTAGRAM_APP_CONFIG;
 
-  if (!accessToken || !instagramId) {
-    throw new Error("Credenciais do Instagram não configuradas. Por favor, vá para a página de configuração.");
+  if (!accessToken || !businessId) {
+    throw new Error("Credenciais do Instagram não configuradas no ambiente. Verifique o arquivo .env");
   }
 
-  return { accessToken, instagramId };
+  return { accessToken, businessId };
 };
 
 // Helper function to handle API responses
@@ -32,36 +32,20 @@ const handleResponse = async (response: Response) => {
   return response.json();
 };
 
-// Internal helper to get the correct Instagram Business Account ID from a Page ID
-const getInstagramBusinessAccountId = async (accessToken: string, pageId: string): Promise<string> => {
-  const pageInfoUrl = `${INSTAGRAM_ENDPOINTS.baseUrl}/${pageId}?fields=instagram_business_account&access_token=${accessToken}`;
-  const pageInfoResponse = await fetch(pageInfoUrl);
-  const pageInfoData = await handleResponse(pageInfoResponse);
-
-  if (!pageInfoData.instagram_business_account || !pageInfoData.instagram_business_account.id) {
-    throw new Error("Esta página do Facebook não está conectada a uma conta empresarial do Instagram. Verifique as configurações no Gerenciador de Negócios do Facebook.");
-  }
-
-  return pageInfoData.instagram_business_account.id;
-};
-
-
 // Function to get user profile
 export const getInstagramProfile = async () => {
-  const { accessToken, instagramId: pageId } = getInstagramCredentials();
-  const instagramBusinessAccountId = await getInstagramBusinessAccountId(accessToken, pageId);
+  const { accessToken, businessId } = getInstagramCredentials();
   
-  const url = `${INSTAGRAM_ENDPOINTS.baseUrl}/${instagramBusinessAccountId}?fields=id,username,media_count&access_token=${accessToken}`;
+  const url = `${INSTAGRAM_ENDPOINTS.baseUrl}/${businessId}?fields=id,username,media_count,followers_count&access_token=${accessToken}`;
   const response = await fetch(url);
   return await handleResponse(response);
 };
 
 // Function to get user media
 export const getInstagramMedia = async (limit = 10) => {
-  const { accessToken, instagramId: pageId } = getInstagramCredentials();
-  const instagramBusinessAccountId = await getInstagramBusinessAccountId(accessToken, pageId);
+  const { accessToken, businessId } = getInstagramCredentials();
 
-  const url = `${INSTAGRAM_ENDPOINTS.baseUrl}/${instagramBusinessAccountId}/media?fields=id,caption,media_type,media_url,permalink,timestamp&limit=${limit}&access_token=${accessToken}`;
+  const url = `${INSTAGRAM_ENDPOINTS.baseUrl}/${businessId}/media?fields=id,caption,media_type,media_url,permalink,timestamp,like_count,comments_count&limit=${limit}&access_token=${accessToken}`;
   const response = await fetch(url);
   const data = await handleResponse(response);
   return data.data;
@@ -69,10 +53,9 @@ export const getInstagramMedia = async (limit = 10) => {
 
 // Function to create media container for a single image
 export const createMediaContainer = async (mediaUrl: string, caption: string) => {
-  const { accessToken, instagramId: pageId } = getInstagramCredentials();
-  const instagramBusinessAccountId = await getInstagramBusinessAccountId(accessToken, pageId);
+  const { accessToken, businessId } = getInstagramCredentials();
 
-  const url = `${INSTAGRAM_ENDPOINTS.baseUrl}/${instagramBusinessAccountId}/media`;
+  const url = `${INSTAGRAM_ENDPOINTS.baseUrl}/${businessId}/media`;
   const params = new URLSearchParams({
     image_url: mediaUrl,
     caption: caption,
@@ -81,15 +64,14 @@ export const createMediaContainer = async (mediaUrl: string, caption: string) =>
   
   const response = await fetch(`${url}?${params.toString()}`, { method: 'POST' });
   const data = await handleResponse(response);
-  return data.id; // This is the creation_id
+  return data.id; // This is creation_id
 };
 
 // Function to publish media
 export const publishMedia = async (creationId: string) => {
-  const { accessToken, instagramId: pageId } = getInstagramCredentials();
-  const instagramBusinessAccountId = await getInstagramBusinessAccountId(accessToken, pageId);
+  const { accessToken, businessId } = getInstagramCredentials();
 
-  const url = `${INSTAGRAM_ENDPOINTS.baseUrl}/${instagramBusinessAccountId}/media_publish`;
+  const url = `${INSTAGRAM_ENDPOINTS.baseUrl}/${businessId}/media_publish`;
   const params = new URLSearchParams({
     creation_id: creationId,
     access_token: accessToken
@@ -97,7 +79,7 @@ export const publishMedia = async (creationId: string) => {
   
   const response = await fetch(`${url}?${params.toString()}`, { method: 'POST' });
   const data = await handleResponse(response);
-  return data.id; // This is the final media ID
+  return data.id; // This is final media ID
 };
 
 // Function to post directly to Instagram
@@ -150,4 +132,22 @@ export const postToInstagram = async (mediaUrl: string, caption: string) => {
     error: 'Unknown error',
     message: 'An unknown error occurred while publishing to Instagram.'
   };
+};
+
+// Function to test connection
+export const testInstagramConnection = async () => {
+  try {
+    const profile = await getInstagramProfile();
+    return {
+      success: true,
+      profile,
+      message: "Conexão com Instagram estabelecida com sucesso!"
+    };
+  } catch (error) {
+    return {
+      success: false,
+      error: (error as Error).message,
+      message: `Falha na conexão: ${(error as Error).message}`
+    };
+  }
 };
